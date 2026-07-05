@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Report - Total Transparency</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #FFB6C1;
+            --soft-blue: #BDE0FE;
+            --soft-yellow: #FDFFB6;
+            --text-color: #5D5D5D;
+            --bg-gradient: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
+            
+            /* ตัวแปรหลักที่ใช้ควบคุมความใสและขนาดอักษรทั่วทั้งหน้า */
+            --container-bg-opacity: 0.95;
+            --global-font-size: 15px;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--bg-gradient);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            font-size: var(--global-font-size);
+        }
+
+        /* แก้ไข: แผงควบคุม Settings ให้ใสตามค่าที่ปรับ */
+        .settings-panel {
+            background: rgba(255, 255, 255, var(--container-bg-opacity));
+            backdrop-filter: blur(calc(var(--container-bg-opacity) * 10px));
+            padding: 15px 25px;
+            border-radius: 25px;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 20px;
+            justify-content: space-around;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid rgba(255, 255, 255, var(--container-bg-opacity));
+            box-sizing: border-box;
+        }
+
+        .setting-item { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
+        .setting-item label { font-size: 12px; font-weight: bold; color: #666; }
+        .setting-item input { width: 100%; cursor: pointer; }
+
+        /* แก้ไข: ปุ่มนำทางด้านบนให้ใสตามค่าที่ปรับ */
+        .nav-controls {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .bg-btn-nav { 
+            background: rgba(255, 255, 255, var(--container-bg-opacity));
+            backdrop-filter: blur(calc(var(--container-bg-opacity) * 5px));
+            padding: 8px 15px; 
+            border-radius: 20px; 
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer; 
+            font-family: 'Kanit';
+            font-size: 13px;
+            color: var(--text-color);
+            transition: 0.3s;
+        }
+
+        /* คอนเทนเนอร์หลัก */
+        .container {
+            background-color: rgba(255, 255, 255, var(--container-bg-opacity));
+            backdrop-filter: blur(calc(var(--container-bg-opacity) * 10px));
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 40px;
+            border: 4px solid var(--primary-pink);
+            box-sizing: border-box;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: background-color 0.2s ease;
+        }
+
+        h2 { 
+            color: #FF7494; 
+            background: rgba(253, 255, 182, var(--container-bg-opacity));
+            padding: 10px 20px; 
+            border-radius: 20px; 
+            font-size: calc(var(--global-font-size) + 5px);
+            text-align: center;
+            margin: 0 0 20px 0;
+        }
+
+        .accordion-btn {
+            background-color: rgba(248, 250, 255, var(--container-bg-opacity));
+            border: 2px solid rgba(225, 236, 247, var(--container-bg-opacity));
+            color: #4A90E2;
+            cursor: pointer;
+            padding: 15px;
+            width: 100%;
+            text-align: left;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            font-size: var(--global-font-size);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        input, select, textarea {
+            width: 100%; padding: 12px 15px;
+            background-color: rgba(255, 255, 255, var(--container-bg-opacity));
+            border: 2px solid rgba(230, 230, 230, var(--container-bg-opacity));
+            border-radius: 15px;
+            font-family: 'Kanit', sans-serif;
+            font-size: var(--global-font-size);
+            color: var(--text-color);
+            box-sizing: border-box;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        label { display: block; margin-bottom: 5px; font-weight: 500; font-size: calc(var(--global-font-size) - 2px); color: #778DA9; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .action-btn {
+            flex: 1; padding: 15px; border: none; border-radius: 25px;
+            font-size: var(--global-font-size); font-weight: bold; cursor: pointer; transition: 0.3s;
+            font-family: 'Kanit', sans-serif;
+        }
+        .btn-submit { background: linear-gradient(45deg, #FF85A1, #FFB6C1); color: white; }
+        .btn-clear { background: rgba(255, 229, 229, var(--container-bg-opacity)); color: #FF4D4D; }
+
+        #outputSection {
+            margin-top: 25px; padding: 20px;
+            background: rgba(255, 255, 255, var(--container-bg-opacity));
+            border: 3px dashed var(--soft-blue); border-radius: 25px; display: none;
+        }
+
+        #outputText { white-space: pre-wrap; line-height: 1.6; font-size: var(--global-font-size); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="settings-panel">
+    <div class="setting-item">
+        <label>📏 ขนาดอักษร: <span id="fs-val">15</span>px</label>
+        <input type="range" min="12" max="25" value="15" id="fs-slider" oninput="applySettings()">
+    </div>
+    <div class="setting-item">
+        <label>🫥 ความใสทั้งหมด: <span id="op-val">95</span>%</label>
+        <input type="range" min="0" max="100" value="95" id="op-slider" oninput="applySettings()">
+    </div>
+</div>
+
+<div class="nav-controls">
+    <a href="all-in-one.html" style="text-decoration:none;"><button class="bg-btn-nav">🏠 กลับหน้าหลัก</button></a>
+    <div>
+        <label class="bg-btn-nav" style="cursor:pointer">🖼️ เปลี่ยนพื้นหลัง <input type="file" accept="image/*" style="display:none" onchange="changeBg(event)"></label>
+        <button class="bg-btn-nav" style="color:red" onclick="clearBg()">🗑️ ลบพื้นหลัง</button>
+    </div>
+</div>
+
+<div class="container">
+    <h2>📝 รายงานปัญหาประจำวัน</h2>
+
+    <form id="reportForm" oninput="autoSave()">
+        <button type="button" class="accordion-btn" onclick="toggleSec('sec1')">📌 ข้อมูลพนักงาน <span>🔽</span></button>
+        <div id="sec1" style="max-height: 1000px; overflow: hidden; transition: 0.4s;">
+            <label>📅 วันที่</label>
+            <input type="date" id="date">
+            <div class="row">
+                <div><label>🆔 รหัสพนักงาน</label><input type="text" id="emp_id" placeholder="..."></div>
+                <div><label>👤 ชื่อพนักงาน</label><input type="text" id="emp_name" placeholder="..."></div>
+            </div>
+            <div class="row">
+                <div>
+                    <label>🏢 แผนก</label>
+                    <select id="dept">
+                        <option value="SOS">SOS</option>
+                        <option value="การเงิน">การเงิน</option>
+                        <option value="แอดมินตอบแชต">แอดมินตอบแชต</option>
+                    </select>
+                </div>
+                <div>
+                    <label>🕒 กะ</label>
+                    <select id="shift"><option value="A">A</option><option value="B">B</option></select>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="accordion-btn" onclick="toggleSec('sec2')">⚠️ รายละเอียดปัญหา <span>🔽</span></button>
+        <div id="sec2" style="max-height: 1000px; overflow: hidden; transition: 0.4s;">
+            <label>🏗️ ปัญหาหน้างาน</label><textarea id="issue_site" placeholder="..."></textarea>
+            <label>👥 ปัญหาจากลูกค้า</label><textarea id="issue_customer" placeholder="..."></textarea>
+            <label>🏦 บัญชีธนาคาร</label><textarea id="issue_bank" placeholder="..."></textarea>
+            <label>📶 ปัญหาระบบ/สัญญาณ</label><textarea id="issue_system" placeholder="..."></textarea>
+            <label style="color: #4CAF50;">✅ การแก้ไข</label><textarea id="solution" placeholder="..."></textarea>
+        </div>
+
+        <div class="btn-group">
+            <button type="button" class="action-btn btn-clear" onclick="clearAll()">🧹 ล้างฟอร์ม</button>
+            <button type="button" class="action-btn btn-submit" onclick="generate()">สรุปรายงาน ✨</button>
+        </div>
+    </form>
+
+    <div id="outputSection">
+        <div id="outputText"></div>
+        <button type="button" id="copyBtn" class="action-btn btn-submit" onclick="copyText()" style="margin-top:15px; width:100%;">ก๊อปปี้ข้อความ 📋</button>
+    </div>
+</div>
+
+<script>
+    // 1. ระบบฐานข้อมูล IndexedDB (เพื่อเก็บภาพความละเอียดสูงได้แบบไม่จำกัด)
+    const dbName = "ReportAppDB";
+    const storeName = "Backgrounds";
+
+    function getDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(dbName, 1);
+            request.onupgradeneeded = e => e.target.result.createObjectStore(storeName);
+            request.onsuccess = e => resolve(e.target.result);
+            request.onerror = e => reject(e.target.error);
+        });
+    }
+
+    async function saveImage(data) {
+        const db = await getDB();
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(data, "user_bg");
+    }
+
+    async function loadImage() {
+        const db = await getDB();
+        const tx = db.transaction(storeName, "readonly");
+        const data = await new Promise(resolve => {
+            const req = tx.objectStore(storeName).get("user_bg");
+            req.onsuccess = () => resolve(req.result);
+        });
+        if (data) document.body.style.backgroundImage = `url('${data}')`;
+    }
+
+    async function removeImage() {
+        const db = await getDB();
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).delete("user_bg");
+    }
+
+    // 2. ฟังก์ชันปรับตั้งค่าหน้าตา (ความใส/ขนาดอักษร)
+    function applySettings() {
+        const fs = document.getElementById('fs-slider').value;
+        const op = document.getElementById('op-slider').value;
+        
+        document.documentElement.style.setProperty('--global-font-size', fs + 'px');
+        document.documentElement.style.setProperty('--container-bg-opacity', op / 100);
+        
+        document.getElementById('fs-val').innerText = fs;
+        document.getElementById('op-val').innerText = op;
+
+        localStorage.setItem('user_settings', JSON.stringify({fs: fs, op: op}));
+    }
+
+    // 3. ฟังก์ชันโหลดข้อมูลตอนเปิดหน้าจอ (Refresh แล้วค่าไม่หาย)
+    window.onload = async function() {
+        // โหลดภาพชัดๆ จาก IndexedDB
+        await loadImage();
+
+        // โหลด Settings และปรับ Slider ให้ตรง
+        const config = JSON.parse(localStorage.getItem('user_settings'));
+        if(config) {
+            document.getElementById('fs-slider').value = config.fs;
+            document.getElementById('op-slider').value = config.op;
+            applySettings();
+        }
+
+        // โหลดข้อมูลที่พิมพ์ค้างไว้
+        const savedData = JSON.parse(localStorage.getItem('user_form'));
+        if(savedData) {
+            Object.keys(savedData).forEach(key => {
+                const el = document.getElementById(key);
+                if(el) el.value = savedData[key];
+            });
+        } else {
+            document.getElementById('date').valueAsDate = new Date();
+        }
+    };
+
+    // 4. บันทึกสิ่งที่พิมพ์อัตโนมัติ
+    function autoSave() {
+        const fields = ['date', 'emp_id', 'emp_name', 'dept', 'shift', 'issue_site', 'issue_customer', 'issue_bank', 'issue_system', 'solution'];
+        const data = {};
+        fields.forEach(f => {
+            const el = document.getElementById(f);
+            if(el) data[f] = el.value;
+        });
+        localStorage.setItem('user_form', JSON.stringify(data));
+    }
+
+    // 5. สรุปรายงาน (มาครบทุกหัวข้อ)
+    function generate() {
+        const getVal = (id) => {
+            const el = document.getElementById(id);
+            return (el && el.value) ? el.value : '-';
+        };
+        
+        const report = `📝 รายงานปัญหาประจำวันที่ ${getVal('date')}
+🆔 รหัส: ${getVal('emp_id')} | 👤 ชื่อ: ${getVal('emp_name')}
+🏢 แผนก: ${getVal('dept')} | 🕒 กะ: ${getVal('shift')}
+-------------------------
+🏗️ ปัญหาหน้างาน: ${getVal('issue_site')}
+👥 ปัญหาลูกค้า: ${getVal('issue_customer')}
+🏦 บัญชีธนาคาร: ${getVal('issue_bank')}
+📶 ระบบ/สัญญาณ: ${getVal('issue_system')}
+✅ การแก้ไข: ${getVal('solution')}
+-------------------------`;
+
+        document.getElementById('outputText').innerText = report;
+        document.getElementById('outputSection').style.display = 'block';
+        document.getElementById('outputSection').scrollIntoView({behavior: 'smooth'});
+    }
+
+    // 6. ฟังก์ชันเสริมอื่นๆ
+    function copyText() {
+        const text = document.getElementById('outputText').innerText;
+        navigator.clipboard.writeText(text).then(() => alert("คัดลอกเรียบร้อย! ✅"));
+    }
+
+    function toggleSec(id) {
+        const el = document.getElementById(id);
+        el.style.maxHeight = (el.style.maxHeight === "0px") ? "1000px" : "0px";
+    }
+
+    function changeBg(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = async f => {
+                const base64Image = f.target.result;
+                document.body.style.backgroundImage = `url('${base64Image}')`;
+                await saveImage(base64Image); // เซฟภาพชัดๆ ลงฐานข้อมูล
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function clearBg() {
+        document.body.style.backgroundImage = 'var(--bg-gradient)';
+        await removeImage();
+        localStorage.removeItem('user_bg');
+    }
+
+    function clearAll() {
+        if(confirm("ต้องการล้างข้อมูลในฟอร์มทั้งหมดใช่ไหม?")) {
+            localStorage.removeItem('user_form');
+            location.reload();
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบช่วยประสานงาน แอตมิน (V29.2 - Enhanced)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #007AFF; 
+            --primary-hover: #4c0b52; 
+            --danger: #ff3b30; 
+            --warning: #ff9500;
+            --success: #34c759;
+            --text-main: #000000; 
+            --text-sub: #444; 
+            --glass-bg: rgba(255, 255, 255, 0.25);
+        }
+
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background: linear-gradient(135deg, #1892ad 1%, #293f4a 100%); 
+            min-height: 100vh; margin: 0; padding: 10px; color: var(--text-main); 
+        }
+
+        .container { 
+            max-width: 650px; margin: 10px auto; 
+            background: var(--glass-bg); 
+            padding: 18px; border-radius: 20px; 
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h2 { text-align: center; margin: 0 0 15px 0; font-size: 1.1rem; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+
+        /* Tabs */
+        .tab-btn-group { 
+            display: flex; gap: 4px; margin-bottom: 12px; 
+            background: rgba(0, 0, 0, 0.15); padding: 4px; border-radius: 12px; 
+            overflow-x: auto; scrollbar-width: none; 
+        }
+        .tab-btn { 
+            flex: 1; padding: 6px 8px; border: none; background: transparent; 
+            cursor: pointer; border-radius: 8px; font-size: 0.7rem; 
+            color: #fff; transition: 0.2s; white-space: nowrap; font-family: 'Kanit';
+        }
+        .tab-btn.active { background: #393d70; color: white; font-weight: 500; }
+
+        /* Form Layout & Inputs */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .form-group { margin-bottom: 6px; position: relative; }
+        label { display: block; font-weight: 500; font-size: 0.7rem; color: #111; margin-bottom: 2px; margin-left: 4px; }
+        
+        input, textarea { 
+            width: 100%; padding: 6px 10px; 
+            border: 1px solid rgba(0,0,0,0.08); 
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 8px; box-sizing: border-box; 
+            font-size: 12.5px; outline: none; font-family: 'Kanit';
+            transition: 0.2s;
+        }
+        input:focus { background: #fff; border-color: var(--primary); }
+        textarea { height: 50px; resize: vertical; }
+
+        /* Validation Style (NEW) */
+        .input-error {
+            border: 2px solid var(--danger) !important;
+            background: rgba(255, 59, 48, 0.1) !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-6px); }
+        }
+
+        /* Toast Notification (NEW) */
+        /* --- วางทับส่วน .toast เดิมได้เลยครับ --- */
+.toast {
+    position: fixed; 
+    top: 25px; 
+    right: 25px;
+    background: rgba(255, 255, 255, 0.9); 
+    backdrop-filter: blur(10px); 
+    padding: 14px 22px; 
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    z-index: 9999;
+    transform: translateX(150%); 
+    transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-left: 6px solid #78e08f; /* สีเขียวมิ้นท์ Soft */
+}
+
+.toast.active { 
+    transform: translateX(0); 
+}
+
+.toast.error { 
+    border-left-color: #ff9f1a; /* สีส้มพาสเทล ดูนุ่มนวลขึ้น */
+}
+
+.toast-msg { 
+    font-size: 14px; 
+    font-weight: 500; 
+    color: #444; 
+    font-family: 'Kanit', sans-serif;
+}
+
+.toast-icon {
+    font-size: 18px;
+}
+        .toast.active { transform: translateX(0); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast-msg { font-size: 14px; font-weight: 500; color: #333; }
+
+        /* Buttons */
+        .button-group { display: flex; gap: 8px; margin-top: 12px; }
+        button.main-btn { padding: 10px; border: none; border-radius: 10px; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: 0.2s; font-family: 'Kanit'; width: 100%; }
+        .btn-copy { background-color: var(--primary); color: white; flex: 2; box-shadow: 0 4px 10px rgba(0, 122, 255, 0.3); }
+        .btn-clear { background-color: rgba(255, 255, 255, 0.6); color: var(--danger); flex: 1; border: 1px solid rgba(255, 59, 48, 0.2); }
+
+        .radio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 4px; margin-top: 4px; }
+        .radio-label { display: block; text-align: center; padding: 5px; background: rgba(255, 255, 255, 0.4); border-radius: 6px; font-size: 0.65rem; cursor: pointer; border: 1px solid transparent; }
+        .radio-item input[type="radio"] { display: none; }
+        .radio-item input:checked + .radio-label { background: var(--primary); color: white; border-color: rgba(255,255,255,0.3); }
+
+        #output { margin-top: 12px; padding: 10px; background: #fdfdfd; border-radius: 10px; font-size: 12px; display: none; border: 1px solid #ddd; white-space: pre-wrap; }
+        
+        .nav-container { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+        .nav-btn { padding: 6px 14px; border-radius: 20px; border: none; font-family: 'Kanit'; cursor: pointer; font-size: 11px; text-decoration: none; transition: 0.3s; }
+        .nav-active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .nav-inactive { background: white; color: var(--primary); }
+
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+
+        .tag-area label { font-size: 9px; color: #ddd; margin-top: 4px; }
+        .tag-area textarea { height: 30px; font-size: 9px; background: rgba(0,0,0,0.15); color: #eee; border: none; }
+
+        #digital-clock { text-align: center; font-size: 2.2rem; font-weight: 600; color: white; text-shadow: 0 0 15px rgba(0,0,0,0.4); }
+        #digital-date { font-size: 1rem; font-weight: 300; opacity: 0.9; text-align: center; color: white; margin-bottom: 10px; }
+
+       /* ค้นหา .setting-panel แล้ววางทับก้อนเดิม */
+.setting-panel {
+    position: fixed;
+    bottom: 85px; /* ขยับให้สูงกว่าปุ่มเฟือง */
+    right: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 24px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+    z-index: 2000;
+    width: 240px;
+    border: 1px solid rgba(255,255,255,0.5);
+    display: none; 
+    animation: fadeInUp 0.3s ease-out; /* ใส่แอนิเมชั่นเวลาเปิด */
+}
+
+/* ค้นหา .setting-toggle แล้ววางทับก้อนเดิม */
+.setting-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 16px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    z-index: 2001;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 24px;
+}
+
+.setting-toggle:hover {
+    transform: rotate(90deg) scale(1.1);
+    background: var(--primary);
+}
+
+/* เพิ่มแอนิเมชั่น (วางต่อท้าย .setting-toggle ได้เลย) */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* --- เอฟเฟกต์สำหรับทุกปุ่มในระบบ --- */
+
+/* 1. ปุ่มเมนู (Tabs) */
+.tab-btn {
+    transition: all 0.3s ease; /* ทำให้การเปลี่ยนสีและตำแหน่งดูนุ่มนวล */
+}
+.tab-btn:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    transform: translateY(-2px); /* ขยับขึ้น 2 พิกเซล */
+    color: #fff;
+}
+.tab-btn:active {
+    transform: translateY(0); /* เวลากดให้บุ๋มลงไป */
+}
+
+/* 2. ปุ่มหลัก (คัดลอก และ ล้างข้อมูล) */
+.main-btn {
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+.btn-copy:hover {
+    background-color: #0056b3 !important; /* เปลี่ยนเป็นน้ำเงินเข้มขึ้น */
+    transform: translateY(-3px); /* ขยับขึ้น */
+    box-shadow: 0 8px 15px rgba(0, 122, 255, 0.4); /* เพิ่มเงาให้ดูเหมือนลอยขึ้น */
+}
+.btn-clear:hover {
+    background-color: #ff3b30 !important;
+    color: white !important;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(255, 59, 48, 0.3);
+}
+
+/* 3. ปุ่มตั้งค่า (เฟือง) */
+.setting-toggle {
+    transition: all 0.4s ease !important;
+}
+.setting-toggle:hover {
+    transform: rotate(90deg) scale(1.1); /* หมุนเฟืองและขยายขนาด */
+    background-color: #0056b3 !important;
+}
+
+/* 4. ปุ่มเพิ่มช่อง (ในหน้าหลายยูส) */
+.btn-add {
+    transition: all 0.2s ease;
+}
+.btn-add:hover {
+    filter: brightness(1.2); /* เพิ่มความสว่างให้สีเดิม */
+    transform: scale(1.05); /* ขยายใหญ่ขึ้นนิดเดียว */
+}
+
+/* 5. รายการวิทยุ (Radio Labels) */
+.radio-label {
+    transition: all 0.2s ease;
+}
+.radio-label:hover {
+    background: rgba(255, 255, 255, 0.6);
+    transform: scale(1.02);
+}
+/* --- Ripple Effect CSS --- */
+.main-btn, .tab-btn, .setting-toggle {
+    position: relative;
+    overflow: hidden; /* บังคับให้คลื่นไม่ล้นออกนอกปุ่ม */
+}
+
+.ripple {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.5); /* สีขาวจางๆ */
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    border-radius: 50%;
+    animation: ripple-animation 0.6s linear;
+}
+
+@keyframes ripple-animation {
+    from {
+        width: 0;
+        height: 0;
+        opacity: 0.5;
+    }
+    to {
+        width: 500px;
+        height: 500px;
+        opacity: 0;
+    }
+}
+/* --- เอฟเฟกต์ปุ่มแบบเรืองแสงและขยับได้ (Glow & Move) --- */
+
+/* 1. ตั้งค่าพื้นฐานให้ปุ่มรองรับแสงวิ่ง */
+.main-btn, .tab-btn, .setting-toggle {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* 2. ปุ่มคัดลอก (Blue Glow) */
+.btn-copy {
+    background: linear-gradient(45deg, #007AFF, #0056b3) !important;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+}
+
+.btn-copy:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 0 20px rgba(0, 122, 255, 0.6), 0 0 40px rgba(0, 122, 255, 0.2);
+    filter: brightness(1.1);
+}
+
+/* 3. ปุ่มล้าง (Red Glow) */
+.btn-clear:hover {
+    background-color: #ff3b30 !important;
+    color: white !important;
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(255, 59, 48, 0.5);
+}
+
+/* 4. ปุ่ม Tab ที่กำลังใช้งาน (Pulse Glow) */
+.tab-btn.active {
+    background: #393d70 !important;
+    box-shadow: 0 0 15px rgba(88, 101, 242, 0.6);
+    animation: pulse-border 2s infinite;
+}
+
+@keyframes pulse-border {
+    0% { box-shadow: 0 0 0 0 rgba(88, 101, 242, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(88, 101, 242, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(88, 101, 242, 0); }
+}
+
+/* 5. เอฟเฟกต์แสงขาววิ่งผ่านปุ่ม (Shine Effect) */
+.main-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    transition: all 0.5s;
+}
+
+.main-btn:hover::before {
+    left: 100%;
+}
+
+/* 6. ปุ่ม SOS และ ถอน ให้มีแสงเฉพาะตัว */
+.tab-btn[onclick*="sosDept"]:hover {
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.6) !important;
+    color: #00e5ff !important;
+}
+
+.tab-btn[onclick*="withdrawDept"]:hover {
+    box-shadow: 0 0 20px rgba(255, 59, 48, 0.6) !important;
+    color: #ff3b30 !important;
+}
+
+/* 7. ปุ่มเฟืองหมุนเรืองแสง */
+.setting-toggle:hover {
+    transform: rotate(180deg) scale(1.1);
+    background: var(--primary) !important;
+    box-shadow: 0 0 30px rgba(0, 122, 255, 0.8);
+}
+/* --- ขั้นสุด! บังคับขยับทุกปุ่มย่อยในทุกเมนู (Total Interactive Animation) --- */
+
+/* 1. เจาะจงทุกสิ่งที่กดได้: ปุ่มหลัก, ปุ่มย่อย, ตัวเลือก Radio, ปุ่มเพิ่มช่อง, ปุ่มตั้งค่า */
+.tab-btn, 
+.main-btn, 
+.nav-btn, 
+.setting-toggle, 
+.btn-add, 
+.radio-label,
+input[type="radio"] + label,
+button {
+    display: inline-block; /* บังคับให้ขยับได้ */
+    position: relative;
+    z-index: 5;
+    /* สั่งให้ขยับแบบโยกเยกเบาๆ (Wobble) ตลอดเวลา */
+    animation: all-button-wobble 4s infinite ease-in-out;
+    transition: all 0.2s ease-in-out;
+}
+
+/* 2. ปุ่มคัดลอก (โดดเด่นสุด: ลอย + เรืองแสง) */
+.btn-copy {
+    animation: hero-float 2s infinite ease-in-out !important;
+    background: linear-gradient(45deg, #007AFF, #00C6FF) !important;
+}
+
+/* 3. ปุ่ม Radio (ตัวเลือกย่อยๆ เช่น แก้ชื่อผิด, เลขบัญชีผิด) ให้ขยับแบบขยายเข้าออก */
+.radio-label {
+    animation: tiny-pulse 3s infinite ease-in-out !important;
+}
+
+/* 4. เมื่อมีการติ๊กเลือก Radio นั้นๆ ให้เรืองแสงจ้าขึ้น */
+input[type="radio"]:checked + .radio-label {
+    animation: active-glow 1.5s infinite alternate !important;
+    background: var(--primary) !important;
+    color: white !important;
+}
+
+/* --- Keyframes (หัวใจของการเคลื่อนไหว) --- */
+
+/* โยกเยกเบาๆ สำหรับทุกปุ่ม */
+@keyframes all-button-wobble {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(1deg); }
+    50% { transform: scale(1.03); }
+    75% { transform: rotate(-1deg); }
+}
+
+/* ลอยขึ้นลง (สำหรับปุ่มหลัก) */
+@keyframes hero-float {
+    0%, 100% { transform: translateY(0); box-shadow: 0 5px 15px rgba(0, 122, 255, 0.4); }
+    50% { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(0, 122, 255, 0.6); }
+}
+
+/* ขยายเบาๆ (สำหรับปุ่มย่อย) */
+@keyframes tiny-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.05); opacity: 1; }
+}
+
+/* เรืองแสงเมื่อถูกเลือก */
+@keyframes active-glow {
+    from { box-shadow: 0 0 5px #fff; filter: brightness(1); }
+    to { box-shadow: 0 0 15px #fff, 0 0 20px var(--primary); filter: brightness(1.2); }
+}
+
+/* แสงวิ่งแวบๆ อัตโนมัติ (Shine) ให้กับทุกปุ่มย่อย */
+.radio-label::after, .btn-add::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 30%;
+    height: 100%;
+    background: rgba(255,255,255,0.2);
+    transform: skewX(-25deg);
+    animation: auto-flash 5s infinite;
+}
+
+@keyframes auto-flash {
+    0%, 80% { left: -100%; }
+    100% { left: 150%; }
+}
+/* --- บังคับปุ่มฟันเฟื่องให้หมุนตลอดเวลา (Force Gear Spin) --- */
+
+.setting-toggle {
+    /* สั่งให้หมุนรอบตัวเองแบบต่อเนื่อง (Infinite Rotation) */
+    animation: gear-spin-infinite 4s linear infinite !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* เมื่อเอาเมาส์ไปชี้ ให้หมุนเร็วขึ้นและขยายใหญ่ขึ้น */
+.setting-toggle:hover {
+    animation: gear-spin-fast 1s linear infinite !important;
+    box-shadow: 0 0 30px var(--primary), 0 0 10px white !important;
+    background: var(--primary) !important;
+}
+
+/* Keyframe สำหรับหมุนปกติ (ช้าๆ สวยๆ) */
+@keyframes gear-spin-infinite {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Keyframe สำหรับหมุนตอน Hover (เร็วสะใจ) */
+@keyframes gear-spin-fast {
+    from { transform: rotate(0deg) scale(1.2); }
+    to { transform: rotate(360deg) scale(1.2); }
+}
+
+/* แถม: ทำให้ปุ่มในหน้าแก้ไขชื่อ "สั่น" เวลากดเลือกด้วย */
+input[type="radio"]:checked + .radio-label {
+    animation: select-bounce 0.5s ease-in-out !important;
+}
+
+@keyframes select-bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+/* เพิ่มความรู้สึกตอนกด (Feedback) */
+.tab-btn:active, .main-btn:active, .radio-label:active {
+    transform: scale(0.9) !important; /* ยุบตัวลง 10% */
+    filter: brightness(0.8); /* มืดลงนิดนึง */
+    transition: 0.1s;
+}
+footer {
+    text-align: center;
+    padding: 40px 0 20px 0; /* เพิ่มระยะห่างบนและล่าง */
+    color: #94a3b8; /* สีเทาอ่อนให้ดูหรู */
+    font-size: 13px;
+    letter-spacing: 0.5px; /* เพิ่มระยะห่างตัวอักษรเล็กน้อย */
+    border-top: 1px solid #e2e8f0; /* ขีดเส้นคั่นจางๆ */
+    margin-top: 50px;
+    width: 100%;
+}
+    </style>
+</head>
+<body>
+
+<div id="toast" class="toast">
+    <span class="toast-icon">✅</span>
+    <span class="toast-msg">ข้อความ</span>
+</div>
+
+<div id="clock-container">
+    <div id="digital-clock">00:00:00</div>
+    <div id="digital-date">วันจันทร์ที่ 1 มกราคม 2569</div>
+</div>
+
+<div class="nav-container">
+    <a href="ประสานงาน.html" class="nav-btn nav-active">📋 ระบบประสานงาน</a>
+    <a href="all-in-one.html" class="nav-btn nav-inactive">📝 โน้ตข้อมูล</a>
+</div>
+
+<div class="container">
+    <h2>ประสานงานแอดมินตอบแชท</h2>
+    <div class="setting-toggle" onclick="toggleSettings()">⚙️</div>
+<div id="s-panel" class="setting-panel">
+    <h3>🎨 ตั้งค่าธีม</h3>
+    <label>สีพื้นหลังหลัก</label>
+    <input type="color" id="cfg-bg-color" value="#1892ad" onchange="updateTheme()">
+    <label>รูปพื้นหลัง (URL)</label>
+    <input type="text" id="cfg-bg-img" placeholder="https://..." oninput="updateTheme()">
+    <label>ขนาดอักษรเนื้อหา</label>
+    <input type="range" id="cfg-font-size" min="12" max="16" value="13" oninput="updateTheme()">
+    <label>ความโปร่งใส (Glass)</label>
+    <input type="range" id="cfg-glass" min="5" max="95" value="25" oninput="updateTheme()">
+    <button onclick="resetTheme()" style="margin-top:10px; width:100%; border:none; padding:6px; border-radius:8px; background:var(--danger); color:white; cursor:pointer; font-size:11px;">คืนค่าเริ่มต้น</button>
+</div>
+
+    <div class="tab-btn-group">
+        <button class="tab-btn active" onclick="showTab('editName')">แก้ไขชื่อ/บช.</button>
+        <button class="tab-btn" onclick="showTab('changeBank')">เปลี่ยนธนาคาร</button>
+        <button class="tab-btn" onclick="showTab('unlockUser')">🔓 ปลดระงับ</button>
+        <button class="tab-btn" onclick="showTab('multiUser')">👥 หลายยูส</button>
+        <button class="tab-btn" onclick="showTab('transferBank')">โอนคืน(ธ/ว)</button>
+        <button class="tab-btn" onclick="showTab('transferPay')">โอนคืน(Pay)</button>
+        <button class="tab-btn" onclick="showTab('withdrawDept')" style="color: #ff3b30;">💰 ถอน</button>
+        <button class="tab-btn" onclick="showTab('sosDept')" style="color: #00e5ff;">🆘 SOS</button>
+        <button class="tab-btn" onclick="showTab('matchWrong')" style="color: #ff9500;">⚠️ จับคู่ผิด</button>
+    </div>
+
+    <form id="mainForm">
+        <div id="editName" class="form-section active">
+            <div class="form-group"><label>ยูสเซอร์ (User)</label><input type="text" id="user1" placeholder="ยูสเซอร์ลูกค้า"></div>
+            <label>รายการที่ต้องการแก้ไข</label>
+            <div class="radio-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="radio-item"><input type="radio" name="nameNote" id="n1" value="แก้ไขชื่อผิด 1-2 ตัว" checked><label for="n1" class="radio-label">ผิด 1-2 ตัว</label></div>
+                <div class="radio-item"><input type="radio" name="nameNote" id="n2" value="แก้ไขชื่อผิดเป็นคำ"><label for="n2" class="radio-label">ผิดเป็นคำ</label></div>
+                <div class="radio-item"><input type="radio" name="nameNote" id="n3" value="อัพเดทชื่อคำนำหน้า"><label for="n3" class="radio-label">คำนำหน้า</label></div>
+                <div class="radio-item"><input type="radio" name="nameNote" id="n4" value="อัพเดทชือเว้นวรรค"><label for="n4" class="radio-label">เว้นวรรค</label></div>
+                <div class="radio-item"><input type="radio" name="nameNote" id="n5" value="แก้ไขชื่อไทยอังกฤษ"><label for="n5" class="radio-label">ไทย-อังกฤษ</label></div>
+                <div class="radio-item"><input type="radio" name="nameNote" id="n6" value="แก้ไขชื่อซ้ำ"><label for="n6" class="radio-label">ชื่อซ้ำ</label></div>
+                <div class="radio-item"><input type="radio" name="nameNote" id="n7" value="เปลี่ยนชื่อ-นามสกุล"><label for="n7" class="radio-label">เปลี่ยน นามสกุล</label></div> 
+                <div class="radio-item"><input type="radio" name="nameNote" id="n8" value="แก้ไขเลขธนาคารผิด"><label for="n8" class="radio-label">เลขบัญชี</label></div>
+                <div class="radio-item"><input type="radio" name="nameNote" id="n9" value="แก้ไขเชื่อไม่ตรงกับที่สมัคร"><label for="n9" class="radio-label">ชื่อไม่ตรง</label></div>
+                <div class="radio-item"><input type="radio" name="nameNote" id="n10" value="แก้ไขเลขบัญชีผิด1-2ตัว">
+<label for="n10" class="radio-label">เลขบัญชีผิด1-2ตัว</label></div>
+
+<div class="radio-item"><input type="radio" name="nameNote" id="n11" value="แก้ไขชื่อธนาคารผิด">
+<label for="n11" class="radio-label">ชื่อธนาคารผิด</label></div>
+
+<div class="radio-item"><input type="radio" name="nameNote" id="n12" value="แก้ไขชื่อพิมพ์เล็กพิมพ์ใหญ่">
+<label for="n12" class="radio-label">ชื่อพิมพ์เล็กพิมพ์ใหญ่</label></div>
+
+</div>
+            <div class="grid-2" style="margin-top:8px;">
+                <div class="form-group"><label>จากเดิม</label><input type="text" id="oldName"></div>
+                <div class="form-group"><label>เปลี่ยนเป็น</label><input type="text" id="newName"></div>
+            </div>
+        </div>
+
+        <div id="changeBank" class="form-section">
+            <div class="form-group"><label>ยูสเซอร์ (User)</label><input type="text" id="user4"></div>
+            <div class="grid-2">
+                <div class="form-group"><label>จากเดิม</label><textarea id="oldBank"></textarea></div>
+                <div class="form-group"><label>เปลี่ยนเป็น</label><textarea id="newBank"></textarea></div>
+            </div>
+        </div>
+
+        <div id="unlockUser" class="form-section">
+            <div class="grid-2">
+                <div class="form-group"><label>ยูสเซอร์ (User)</label><input type="text" id="unlockUserTarget"></div>
+                <div class="form-group"><label>เหตุผล</label><input type="text" id="unlockReason" value="เนื่องจากลูกค้าต้องการกลับมาเล่น"></div>
+            </div>
+        </div>
+
+        <div id="multiUser" class="form-section">
+            <div class="form-group"><label>ยูสที่ใช้แจ้ง (User หลัก)</label><input type="text" id="multiMain"></div>
+            <div id="multiInputContainer" class="grid-2">
+                <div class="form-group"><label>ยูสเซอร์ที่ 1</label><input type="text" class="m-user"></div>
+                <div class="form-group"><label>ยูสเซอร์ที่ 2</label><input type="text" class="m-user"></div>
+            </div>
+            <button type="button" class="btn-add" onclick="addMultiField()" style="background:var(--success); color:white; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:10px; margin-top:5px;">+ เพิ่มช่อง</button>
+        </div>
+
+        <div id="transferBank" class="form-section">
+            <div class="form-group"><label>ยูสเซอร์ (User)</label><input type="text" id="user2"></div>
+            <div class="form-group"><label>ข้อมูลลูกค้า (กสิกร 1234 สมหญิง)</label><textarea id="bankInfo2" style="height: 60px;"></textarea></div>
+        </div>
+
+        <div id="transferPay" class="form-section">
+            <div class="grid-2">
+                <div class="form-group"><label>ชื่อเว็บ</label><input type="text" id="webName3"></div>
+                <div class="form-group"><label>ยูสเซอร์ (User)</label><input type="text" id="user3"></div>
+            </div>
+            <div class="form-group"><label>ชื่อลูกค้า</label><input type="text" id="custName3"></div>
+            <div class="radio-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="radio-item"><input type="radio" name="sysType3" id="cc3" value="CCpay" checked onclick="togglePayInput('bank')"><label for="cc3" class="radio-label">CCpay</label></div>
+                <div class="radio-item"><input type="radio" name="sysType3" id="gg3" value="GGpay" onclick="togglePayInput('bank')"><label for="gg3" class="radio-label">GGpay</label></div>
+                <div class="radio-item"><input type="radio" name="sysType3" id="wl3" value="ccpay" onclick="togglePayInput('wallet')"><label for="wl3" class="radio-label">วอเล็ท</label></div>
+            </div>
+            <div id="walletInput" style="display:none; background: rgba(0,0,0,0.05); padding: 8px; border-radius: 8px; margin-top:8px;">
+                <div class="grid-2">
+                    <div class="form-group"><label>เบอร์วอลเล็ต</label><input type="text" id="walletPhone3"></div>
+                    <div class="form-group"><label>ชื่อวอลเล็ต</label><input type="text" id="walletName3"></div>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-top:8px;">
+                <div class="form-group"><label>ธนาคาร</label><input type="text" id="bankName3"></div>
+                <div class="form-group"><label>เลขบัญชี</label><input type="text" id="bankNo3"></div>
+                <div class="form-group"><label>จำนวนเงิน</label><input type="text" id="amount3"></div>
+                <div class="form-group"><label>วันที่เวลา</label><input type="text" id="dateTime3"></div>
+            </div>
+        </div>
+
+        <div id="withdrawDept" class="form-section">
+            <div class="grid-2">
+                <div class="form-group"><label>ยูสเซอร์ (User)</label><input type="text" id="drawUser"></div>
+                <div class="form-group"><label>จำนวนเงิน</label><input type="text" id="drawAmount"></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group"><label>วันที่/เวลา</label><input type="text" id="drawDateTime"></div>
+                <div class="form-group"><label>หมายเหตุ</label><input type="text" id="drawNote" value="รบกวนตรวจสอบรายการถอนครับ"></div>
+            </div>
+        </div>
+
+        <div id="sosDept" class="form-section">
+            <div class="grid-2">
+                <div class="form-group"><label>ยูสเซอร์ (User)</label><input type="text" id="sosUser"></div>
+                <div class="form-group"><label>รหัสผ่าน</label><input type="text" id="sosPass"></div>
+                <div class="form-group"><label>ยอดหาย</label><input type="text" id="sosAmount"></div>
+                <div class="form-group"><label>ค่ายเกม</label><input type="text" id="sosCamp"></div>
+            </div>
+            <div class="form-group"><label>เวลา/วันที่</label><input type="text" id="sosDateTime"></div>
+        </div>
+
+        <div id="matchWrong" class="form-section">
+            <div class="grid-2">
+                <div class="form-group"><label>ยูสที่ตามยอด</label><input type="text" id="matchUserTarget"></div>
+                <div class="form-group"><label>ยูสที่ได้ยอดไป</label><input type="text" id="matchUserGot"></div>
+            </div>
+            <label>หมายเหตุ</label>
+            <div class="radio-grid"> 
+                <div class="radio-item"><input type="radio" name="matchType" id="mType1" value="แอดมินจับคู่ผิด" checked onchange="toggleMatchUI()"><label for="mType1" class="radio-label">แอดมินผิด</label></div>
+                <div class="radio-item"><input type="radio" name="matchType" id="mType2" value="บอทจับผิด" onchange="toggleMatchUI()"><label for="mType2" class="radio-label">บอทผิด</label></div>
+                <div class="radio-item"><input type="radio" name="matchType" id="mType3" value="บอทจับผิดเศษสตางค์" onchange="toggleMatchUI()"><label for="mType3" class="radio-label">บอทเศษสตางค์</label></div>
+            </div>
+            <div id="matchAdminContainer" class="form-group" style="margin-top:8px;"><label>ชื่อแอดมิน</label><input type="text" id="matchAdminName"></div>
+            <div id="matchDigitContainer" class="form-group">
+                <label>ประเภทบอท</label>
+                <div class="radio-grid">
+                    <div class="radio-item"><input type="radio" name="matchDigit" id="mDigit1" value="4 ตัวท้าย" checked><label for="mDigit1" class="radio-label">4 ตัวท้าย</label></div>
+                    <div class="radio-item"><input type="radio" name="matchDigit" id="mDigit2" value="6 ตัวท้าย"><label for="mDigit2" class="radio-label">6 ตัวท้าย</label></div>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top:5px;">
+                <label>การตัดเครดิต</label>
+                <div class="radio-grid">
+                    <div class="radio-item"><input type="radio" name="matchCut" id="mCut1" value="ตัดได้" checked><label for="mCut1" class="radio-label">ตัดได้</label></div>
+                    <div class="radio-item"><input type="radio" name="matchCut" id="mCut2" value="ตัดไม่ได้"><label for="mCut2" class="radio-label">ตัดไม่ได้</label></div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="button-group">
+        <button type="button" class="main-btn btn-clear" onclick="clearFields()">ล้าง</button>
+        <button type="button" class="main-btn btn-copy" onclick="generateAndCopy()">คัดลอกข้อความ</button>
+    </div>
+    
+    <div id="output"></div>
+
+    <div class="tag-area" style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px;">
+        <label>แอดมิน/ปลด/หลายยูส</label>
+        <textarea id="tagEditName">@airada024 @satreerat12 @ca77_26</textarea>
+        <label>โอนคืน</label>
+        <textarea id="tagTransfer">@Bew_ca77 @ca77_36 @Ca77_409 @nickyyyyy29 @sana_ca77 @PANYAca77_730  @ca77_888 @Earn_Thanyarat</textarea>
+        <label style="color: #ff3b30;">แผนกถอน</label>
+        <textarea id="tagWithdraw">@airada024 @ca77_685 @ca77_438 @Fs_899 @ca77_729 @DEARR501 @CA77_725 @ca77_465 @nun722 @ATUE_577 @ca77_460</textarea>
+    </div>
+</div>
+
+<script>
+    // --- Helper Functions ---
+    function showToast(msg, type = 'success') {
+        const toast = document.getElementById('toast');
+        const icon = toast.querySelector('.toast-icon');
+        const message = toast.querySelector('.toast-msg');
+        
+        toast.className = `toast active ${type === 'error' ? 'error' : ''}`;
+        icon.innerText = type === 'success' ? '✅' : '⚠️';
+        message.innerText = msg;
+        setTimeout(() => toast.classList.remove('active'), 2500);
+    }
+
+    function toggleMatchUI() {
+        const mType = document.querySelector('input[name="matchType"]:checked')?.value;
+        const adminBox = document.getElementById('matchAdminContainer');
+        const digitBox = document.getElementById('matchDigitContainer');
+        if (adminBox) adminBox.style.display = (mType === 'แอดมินจับคู่ผิด') ? 'block' : 'none';
+        if (digitBox) digitBox.style.display = (mType === 'แอดมินจับคู่ผิด' || mType === 'บอทจับผิด') ? 'block' : 'none';
+    }
+
+    function processBankInfo(rawData) {
+        if (!rawData) return "ไม่ระบุ";
+        if (rawData.includes("ชื่อธนาคาร:")) return rawData; 
+        let parts = rawData.split(/[\n\s,]+/).map(p => p.trim()).filter(p => p !== "");
+        let foundBank = ""; let foundAcc = ""; let nameParts = [];
+        const bankLogic = [
+            { name: 'กสิกรไทย', keywords: ['สิกร', 'kbank', 'กสิ'] },
+            { name: 'ไทยพาณิชย์', keywords: ['พานิ', 'scb', 'พาณิ'] },
+            { name: 'กรุงไทย', keywords: ['กรุงไทย', 'ktb'] },
+            { name: 'กรุงเทพ', keywords: ['กรุงเทพ', 'bbl'] },
+            { name: 'ทหารไทยธนชาต (ttb)', keywords: ['ทหาร', 'ธนชาต', 'ttb'] },
+            { name: 'กรุงศรีอยุธยา', keywords: ['กรุงศรี', 'bay'] },
+            { name: 'ออมสิน', keywords: ['ออมสิน', 'gsb'] },
+            { name: 'วอลเล็ต', keywords: ['วอล', 'wallet', 'true'] }
+        ];
+        let usedIndices = new Set();
+        parts.forEach((p, idx) => {
+            let cleaned = p.replace(/[^0-9]/g, "");
+            if (cleaned.length >= 8 && cleaned.length <= 15) { foundAcc = cleaned; usedIndices.add(idx); }
+        });
+        parts.forEach((p, idx) => {
+            if (usedIndices.has(idx)) return;
+            let lowP = p.toLowerCase();
+            for (let bank of bankLogic) {
+                if (bank.keywords.some(k => lowP.includes(k))) { foundBank = bank.name; usedIndices.add(idx); break; }
+            }
+        });
+        parts.forEach((p, idx) => {
+            if (!usedIndices.has(idx)) {
+                if (!p.match(/[0-9]{5,}/) && !p.includes(':')) { nameParts.push(p); }
+            }
+        });
+        return `ชื่อธนาคาร: ${foundBank || "ไม่ระบุ"}\nเลขบัญชี: ${foundAcc || "ไม่ระบุ"}\nชื่อนาม-สกุล: ${nameParts.join(' ').trim() || "ไม่ระบุ"}`;
+    }
+
+    function formatSplitDateTime(input) {
+        if(!input) return "วันที่: ไม่ระบุ\nเวลา: ไม่ระบุ";
+        let text = input.toLowerCase();
+        let datePart = text; let timePart = "ไม่ระบุ";
+        const timeMatch = text.match(/(\d{1,2}[:.]\d{2})/);
+        if (timeMatch) {
+            timePart = timeMatch[1].replace('.', ':');
+            datePart = text.replace(timeMatch[1], "").trim();
+        }
+        return `วันที่: ${datePart}\nเวลา: ${timePart}`;
+    }
+
+    // --- Core Functions ---
+    let mCount = 2;
+    function addMultiField() {
+        mCount++;
+        const div = document.getElementById('multiInputContainer');
+        const wrapper = document.createElement('div'); wrapper.className = 'form-group';
+        wrapper.innerHTML = `<label>ยูสเซอร์ที่ ${mCount}</label><input type="text" class="m-user">`;
+        div.appendChild(wrapper);
+    }
+
+    function showTab(tabId) {
+        document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        if (event && event.currentTarget) event.currentTarget.classList.add('active');
+        document.getElementById('output').style.display = 'none';
+        if(tabId === 'matchWrong') toggleMatchUI();
+    }
+
+    function togglePayInput(type) { 
+        const walletBox = document.getElementById('walletInput');
+        if (walletBox) walletBox.style.display = (type === 'wallet' ? 'block' : 'none'); 
+    }
+
+    function generateAndCopy() {
+        const activeSection = document.querySelector('.form-section.active');
+        if (!activeSection) return;
+
+        const inputs = activeSection.querySelectorAll('input[type="text"], textarea');
+        let isValid = true;
+        let emptyFieldLabel = "";
+
+        // Validation: แก้ไขให้เช็คเฉพาะช่องที่แสดง (offsetParent !== null)
+        inputs.forEach(inp => inp.classList.remove('input-error'));
+        for (let inp of inputs) {
+            if (!inp.value.trim() && !inp.id.includes('Note') && !inp.id.includes('cfg') && inp.offsetParent !== null) {
+                inp.classList.add('input-error');
+                if (!emptyFieldLabel) {
+                    const label = inp.parentElement.querySelector('label');
+                    emptyFieldLabel = label ? label.innerText : "ข้อมูลให้ครบ";
+                }
+                isValid = false;
+            }
+        }
+
+        if (!isValid) {
+            showToast(`กรุณากรอก: ${emptyFieldLabel}`, 'error');
+            return;
+        }
+
+        let text = "";
+        const activeTab = activeSection.id;
+        const tagAdmin = document.getElementById('tagEditName').value;
+        const tagTrans = document.getElementById('tagTransfer').value;
+        const tagDraw = document.getElementById('tagWithdraw').value;
+
+        try {
+            if (activeTab === 'editName') {
+                const u = document.getElementById('user1').value;
+                const note = document.querySelector('input[name="nameNote"]:checked').value;
+                text = `${u}/แจ้ง${note}\n\nจากเดิม: ${document.getElementById('oldName').value}\nเปลี่ยนเป็น: ${document.getElementById('newName').value}\n\n${tagAdmin}`;
+            } 
+            else if (activeTab === 'changeBank') {
+                text = `${document.getElementById('user4').value}/แจ้งเปลี่ยนธนาคาร\n\nจากเดิม: ${document.getElementById('oldBank').value}\nเปลี่ยนเป็น: ${document.getElementById('newBank').value}\n\n${tagAdmin}`;
+            }
+            else if (activeTab === 'unlockUser') {
+                text = `${document.getElementById('unlockUserTarget').value}/แจ้งปลดระงับยูส ${document.getElementById('unlockReason').value}\n\n${tagAdmin}`;
+            }
+            else if (activeTab === 'multiUser') {
+                text = `${document.getElementById('multiMain').value}/ลูกค้า2ยูส\n`;
+                const mUsers = document.querySelectorAll('.m-user');
+                mUsers.forEach((inp, idx) => { if (inp.value) text += `ยูสที่ ${idx+1}   ${inp.value}\n`; });
+                text += `\n${tagAdmin}`;
+            }
+            else if (activeTab === 'transferBank') {
+                text = `${document.getElementById('user2').value}/แจ้งโอนคืนเนื่องจากลูกค้าไม่ได้ใช้บัญชีที่สมัครทำรายการเข้ามา\n\n${processBankInfo(document.getElementById('bankInfo2').value)}\n\n${tagTrans}`;
+            }
+            else if (activeTab === 'transferPay') {
+                const sys = document.querySelector('input[name="sysType3"]:checked').value;
+                const dt = formatSplitDateTime(document.getElementById('dateTime3').value);
+                text = `แจ้งโอนคืน\nชื่อเว็บ: ${document.getElementById('webName3').value}\nยูส: ${document.getElementById('user3').value}\nชื่อลูกค้า: ${document.getElementById('custName3').value}\n`;
+                
+                // เช็ค CCpay / GGpay และสถานะการแสดงผลของช่องวอลเล็ต
+                if((sys.toLowerCase() === 'ccpay' || sys.toLowerCase() === 'ggpay') && document.getElementById('walletInput').style.display !== 'none') {
+                    text += `เบอร์ที่ผูกกับวอลเล็ต: ${document.getElementById('walletPhone3').value}\nชื่อที่ผูกกับวอลเล็ต: ${document.getElementById('walletName3').value}\n`;
+                }
+                text += `ชื่อธนาคาร: ${document.getElementById('bankName3').value}\nเลขธนาคาร: ${document.getElementById('bankNo3').value}\nจำนวนเงิน: ${document.getElementById('amount3').value}\n${dt}\nหมายเหตุ: โอนคืนเนื่องจากลูกค้าไม่ใช้ธนาคารที่สมัครทำรายการเข้ามา (${sys})\n\n${tagTrans}`;
+            }
+            else if (activeTab === 'withdrawDept') {
+                const dt = formatSplitDateTime(document.getElementById('drawDateTime').value);
+                text = `${document.getElementById('drawUser').value} / รบกวนตรวจสอบรายการถอนครับ\nยอด ${document.getElementById('drawAmount').value} บาท ${document.getElementById('drawNote').value}\n${dt}\n\n${tagDraw}`;
+            }
+            else if (activeTab === 'sosDept') {
+                const dt = formatSplitDateTime(document.getElementById('sosDateTime').value);
+                text = `${document.getElementById('sosUser').value}/ลูกค้าเงินหาย\nยูสเซอร์/${document.getElementById('sosUser').value}\nรหัสผ่าน/${document.getElementById('sosPass').value}\nยอดหาย ${document.getElementById('sosAmount').value} บาท\n${dt}\nค่าย  ${document.getElementById('sosCamp').value}`;
+            }
+            else if (activeTab === 'matchWrong') {
+                const uTarget = document.getElementById('matchUserTarget').value;
+                const mType = document.querySelector('input[name="matchType"]:checked').value;
+                const mDigit = document.querySelector('input[name="matchDigit"]:checked') ? document.querySelector('input[name="matchDigit"]:checked').value : "";
+                const uGot = document.getElementById('matchUserGot').value;
+                const mCut = document.querySelector('input[name="matchCut"]:checked').value;
+                const adminName = document.getElementById('matchAdminName').value || "ไม่ระบุ";
+                if (mType === 'แอดมินจับคู่ผิด') text = `${uTarget}/${mType}/${adminName}/${uGot}/${mCut}`;
+                else if (mType === 'บอทจับผิด') text = `${uTarget}/${mType} ${mDigit}/${uGot}/${mCut}`;
+                else text = `${uTarget}/${mType}/${uGot}/${mCut}`;
+            }
+
+            document.getElementById('output').innerText = text;
+            document.getElementById('output').style.display = 'block';
+            navigator.clipboard.writeText(text).then(() => { 
+                showToast("คัดลอกสำเร็จ!"); 
+            });
+        } catch (err) { showToast("เกิดข้อผิดพลาด", 'error'); }
+    }
+
+    function clearFields() {
+        document.getElementById("mainForm").reset();
+        document.getElementById('output').style.display = 'none';
+        document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+        toggleMatchUI();
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const clockEl = document.getElementById('digital-clock');
+        const dateEl = document.getElementById('digital-date');
+        if(clockEl) clockEl.innerText = now.toLocaleTimeString('th-TH', { hour12: false });
+        if(dateEl) dateEl.innerText = now.toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+
+    function toggleSettings() {
+    const panel = document.getElementById('s-panel');
+    // เช็คว่าปัจจุบันซ่อนอยู่หรือไม่
+    if (getComputedStyle(panel).display === 'none') {
+        panel.style.display = 'block';
+    } else {
+        panel.style.display = 'none';
+    }
+}
+
+    function updateTheme() {
+        const bgColor = document.getElementById('cfg-bg-color').value;
+        const bgImg = document.getElementById('cfg-bg-img').value;
+        const fontSize = document.getElementById('cfg-font-size').value;
+        const glass = document.getElementById('cfg-glass').value;
+
+        document.body.style.background = bgImg.trim() ? `url('${bgImg}') center/cover fixed` : bgColor;
+        const container = document.querySelector('.container');
+        if(container) {
+            container.style.background = `rgba(255,255,255,${glass/100})`;
+            container.style.fontSize = fontSize + "px";
+        }
+
+        const themeSettings = { bgColor, bgImg, fontSize, glass };
+        localStorage.setItem('adminTheme', JSON.stringify(themeSettings));
+    }
+
+    function loadTheme() {
+        const savedTheme = localStorage.getItem('adminTheme');
+        if (savedTheme) {
+            const cfg = JSON.parse(savedTheme);
+            document.getElementById('cfg-bg-color').value = cfg.bgColor;
+            document.getElementById('cfg-bg-img').value = cfg.bgImg;
+            document.getElementById('cfg-font-size').value = cfg.fontSize;
+            document.getElementById('cfg-glass').value = cfg.glass;
+            updateTheme();
+        }
+    }
+
+    window.onload = function() {
+        loadTheme();
+        updateClock();
+        toggleMatchUI();
+    };
+
+    function createRipple(event) {
+        const button = event.currentTarget;
+        const circle = document.createElement("span");
+        const diameter = Math.max(button.clientWidth, button.clientHeight);
+        const rect = button.getBoundingClientRect();
+        circle.style.width = circle.style.height = `${diameter}px`;
+        circle.style.left = `${event.clientX - rect.left}px`;
+        circle.style.top = `${event.clientY - rect.top}px`;
+        circle.classList.add("ripple");
+        const ripple = button.getElementsByClassName("ripple")[0];
+        if (ripple) ripple.remove();
+        button.appendChild(circle);
+    }
+
+    document.querySelectorAll('.main-btn, .tab-btn, .setting-toggle').forEach(btn => {
+        btn.addEventListener('click', createRipple);
+    });
+
+</script>
+</script>
+</body>
+<footer>
+    &copy; 2026 By la Matching Software Solution • Ongoing Innovation
+</footer>
+</html>

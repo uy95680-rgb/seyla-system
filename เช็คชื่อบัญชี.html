@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Hub - iOS 26 Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=2564');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            transition: all 0.5s ease;
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .glass-sm {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 22px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.07);
+        }
+
+        .ios-input {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            padding: 16px 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 16px;
+        }
+        .ios-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+            outline: none;
+        }
+
+        .table-container::-webkit-scrollbar { width: 5px; }
+        .table-container::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+        button:active { transform: scale(0.96); }
+
+        .web-badge {
+            padding: 6px 16px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+        }
+
+        .platform-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            padding: 10px 24px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: #999;
+        }
+        .tab-btn.active {
+            background: rgba(0, 122, 255, 0.12);
+            color: #007aff;
+        }
+        .tab-btn:hover:not(.active) {
+            background: rgba(0,0,0,0.04);
+            color: #666;
+        }
+
+        .sidebar-link {
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #888;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(0, 122, 255, 0.08);
+            color: #007aff;
+        }
+        .sidebar-link.active {
+            background: rgba(0, 122, 255, 0.12);
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .count-anim {
+            animation: countUp 0.4s ease forwards;
+        }
+    </style>
+</head>
+<body class="p-3 md:p-8 animate__animated animate__fadeIn">
+
+    <div class="max-w-[1400px] mx-auto">
+
+        <!-- ===== HEADER BAR ===== -->
+        <div class="glass p-5 px-7 mb-6 flex justify-between items-center animate__animated animate__slideInDown">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white font-extrabold text-2xl shadow-lg shadow-blue-200">A</div>
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-tight text-gray-900 leading-none">Account <span class="text-blue-600">Hub</span></h1>
+                    <p class="text-sm text-gray-400 uppercase tracking-[3px] mt-1">Premium Database System</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex gap-2 bg-white/30 p-2 rounded-full border border-white/40">
+                    <button onclick="changeBg('light')" class="w-6 h-6 rounded-full bg-blue-100 border border-white shadow-sm hover:scale-110 transition-transform"></button>
+                    <button onclick="changeBg('dark')" class="w-6 h-6 rounded-full bg-slate-800 border border-white shadow-sm hover:scale-110 transition-transform"></button>
+                    <button onclick="changeBg('sunset')" class="w-6 h-6 rounded-full bg-orange-400 border border-white shadow-sm hover:scale-110 transition-transform"></button>
+                </div>
+                <button onclick="window.location.href='บัญชีขึ้นลง.html'" class="bg-white/50 hover:bg-white text-gray-700 px-5 py-3 rounded-2xl text-base font-bold transition-all border border-white/50 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+                    สลับหน้า
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== STATS ROW ===== -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 animate__animated animate__slideInUp" style="animation-delay:0.05s">
+            <div class="glass-sm stat-card p-6 text-center">
+                <div id="statTotal" class="text-4xl font-extrabold text-gray-800 count-anim">0</div>
+                <div class="text-sm text-gray-400 uppercase tracking-wider font-bold mt-2">ทั้งหมด</div>
+            </div>
+            <div class="glass-sm stat-card p-6 text-center">
+                <div id="statPlatforms" class="text-4xl font-extrabold text-blue-600 count-anim">0</div>
+                <div class="text-sm text-gray-400 uppercase tracking-wider font-bold mt-2">แพลตฟอร์ม</div>
+            </div>
+            <div class="glass-sm stat-card p-6 text-center">
+                <div id="statLatest" class="text-base font-bold text-emerald-600 count-anim truncate px-2">-</div>
+                <div class="text-sm text-gray-400 uppercase tracking-wider font-bold mt-2">เพิ่มล่าสุด</div>
+            </div>
+            <div class="glass-sm stat-card p-6 text-center">
+                <div id="statTopPlatform" class="text-base font-bold text-purple-600 count-anim truncate px-2">-</div>
+                <div class="text-sm text-gray-400 uppercase tracking-wider font-bold mt-2">แพลตฟอร์มล้น</div>
+            </div>
+        </div>
+
+        <!-- ===== MAIN GRID ===== -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT SIDEBAR -->
+            <div class="lg:col-span-3 space-y-5 animate__animated animate__slideInLeft">
+
+                <!-- Add Form -->
+                <div class="glass-sm p-7">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center text-lg">📥</span>
+                        เพิ่มรายการใหม่
+                    </h2>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <label class="text-sm font-bold text-gray-400 ml-2 mb-2 block">Platform</label>
+                            <input type="text" id="webTagInput" class="ios-input w-full font-bold text-blue-600" placeholder="เช่น PGGS, ROLLING...">
+                        </div>
+                        
+                        <div>
+                            <label class="text-sm font-bold text-gray-400 ml-2 mb-2 block">รายชื่อ (บรรทัดละชื่อ)</label>
+                            <textarea id="bulkNames" rows="7" class="ios-input w-full resize-none" placeholder="วางรายชื่อที่นี่..."></textarea>
+                        </div>
+
+                        <button onclick="addBulk()" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-200/60 hover:shadow-blue-300/60 hover:from-blue-700 hover:to-blue-800 transition-all text-lg">
+                            เพิ่มทั้งหมด
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Platform Filter -->
+                <div class="glass-sm p-6">
+                    <h3 class="text-base font-bold text-gray-400 uppercase tracking-wider mb-4 px-2">กรองตามแพลตฟอร์ม</h3>
+                    <div id="platformFilters" class="space-y-1 max-h-[220px] overflow-y-auto">
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="glass-sm p-5 flex gap-3">
+                    <button onclick="exportData()" class="flex-1 bg-emerald-500 text-white py-4 rounded-xl text-base font-bold hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                        BACKUP
+                    </button>
+                    <button onclick="document.getElementById('fileIn').click()" class="flex-1 bg-orange-500 text-white py-4 rounded-xl text-base font-bold hover:bg-orange-600 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12M12 16.5V3"/></svg>
+                        IMPORT
+                    </button>
+                    <input type="file" id="fileIn" class="hidden" onchange="importData(event)">
+                </div>
+            </div>
+
+            <!-- RIGHT MAIN CONTENT -->
+            <div class="lg:col-span-9 space-y-5 animate__animated animate__slideInRight">
+
+                <!-- Search + Tabs Bar -->
+                <div class="glass-sm overflow-hidden">
+                    <div class="p-5 flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
+                        <div class="relative flex-1">
+                            <input type="text" id="searchInput" onkeyup="searchName()" class="ios-input w-full pl-12 shadow-inner" placeholder="ค้นหาชื่อบัญชีหรือแพลตฟอร์ม...">
+                            <svg class="absolute left-4 top-[18px] w-5 h-5 opacity-30" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                        </div>
+                        <div class="flex gap-1 bg-white/30 p-1.5 rounded-2xl border border-white/30 self-start">
+                            <button class="tab-btn active" onclick="setSortMode('newest', this)">ล่าสุด</button>
+                            <button class="tab-btn" onclick="setSortMode('oldest', this)">เก่าสุด</button>
+                            <button class="tab-btn" onclick="setSortMode('az', this)">A-Z</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="glass overflow-hidden">
+                    <div class="table-container overflow-y-auto" style="height: 520px;">
+                        <table class="w-full text-left">
+                            <thead class="sticky top-0 bg-white/85 backdrop-blur-md z-10">
+                                <tr class="text-base text-gray-500 uppercase tracking-widest font-bold">
+                                    <th class="p-5 pl-7 w-16 text-center">#</th>
+                                    <th class="p-5">ชื่อบัญชี</th>
+                                    <th class="p-5">แพลตฟอร์ม</th>
+                                    <th class="p-5 pr-7 text-center w-20">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="divide-y divide-gray-100/30">
+                            </tbody>
+                        </table>
+                        <div id="noData" class="p-20 text-center text-gray-400 hidden">
+                            <div class="text-5xl mb-4 opacity-30">📭</div>
+                            <div class="italic text-lg">ไม่พบข้อมูล...</div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Stats -->
+                    <div class="p-5 bg-white/10 border-t border-gray-100/50 flex justify-between items-center px-7">
+                        <span id="totalStats" class="text-base font-bold text-gray-400">...</span>
+                        <button onclick="clearAll()" class="text-red-400 text-sm font-bold hover:text-red-600 transition-all flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                            CLEAR ALL
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="mt-14 text-center animate__animated animate__fadeInUp">
+            <h2 class="text-2xl font-light tracking-[10px] text-gray-800 opacity-30">BY LA</h2>
+            <p class="text-xs mt-2 text-gray-400 uppercase tracking-[4px]">Matching Software Solution • iOS 26 UI Concept</p>
+        </footer>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('accountDB')) || [];
+        let currentFilter = 'all';
+        let currentSort = 'newest';
+
+        if (db.length === 0) {
+            const sampleData = [
+                { name: "suphasit_99", web: "PGGS" },
+                { name: "natthawut_k", web: "PGGS" },
+                { name: "kanya.lw", web: "PGGS" },
+                { name: "prachya_m", web: "PGGS" },
+                { name: "warunee_s", web: "PGGS" },
+                { name: "thanapat.r", web: "ROLLING" },
+                { name: "chayut_s", web: "ROLLING" },
+                { name: "pimpisa_w", web: "ROLLING" },
+                { name: "kiattisak_j", web: "ROLLING" },
+                { name: "montri_p", web: "ROLLING" },
+                { name: "siriwan_t", web: "JOKER" },
+                { name: "rattana_h", web: "JOKER" },
+                { name: "somchai_88", web: "JOKER" },
+                { name: "paisarn_k", web: "JOKER" },
+                { name: "wipaporn.c", web: "SBOBET" },
+                { name: "sakchai_m", web: "SBOBET" },
+                { name: "niran_f", web: "SBOBET" },
+                { name: "jaroen_r", web: "SBOBET" },
+                { name: "thidarat_s", web: "SBOBET" },
+                { name: "boonchu_n", web: "UFABET" },
+                { name: "kanokwan.p", web: "UFABET" },
+                { name: "surachai_t", web: "UFABET" },
+                { name: "malai_w", web: "UFABET" },
+                { name: "decha_007", web: "GCLUB" },
+                { name: "rungsun_k", web: "GCLUB" },
+                { name: "panida_s", web: "GCLUB" },
+                { name: "awirut_m", web: "PRETTY" },
+                { name: "nichapat_r", web: "PRETTY" },
+                { name: "sittichok_p", web: "PRETTY" },
+                { name: "cholathit.w", web: "PRETTY" },
+                { name: "pranee_j", web: "PRETTY" },
+                { name: "kittisak_h", web: "M88" },
+                { name: "wanwisa_l", web: "M88" },
+                { name: "poramate_d", web: "M88" },
+                { name: "jirapat.n", web: "FUN88" },
+                { name: "aree_c", web: "FUN88" },
+                { name: "sakda_b", web: "FUN88" },
+                { name: "thanasak_g", web: "FUN88" },
+            ];
+            db = sampleData;
+            localStorage.setItem('accountDB', JSON.stringify(db));
+        }
+
+        const platformColors = {};
+        const colorPalette = ['#007aff','#34c759','#ff9500','#af52de','#ff3b30','#5856d6','#00c7be','#ff2d55','#ffd60a','#30b0c7'];
+        let colorIndex = 0;
+
+        function getPlatformColor(platform) {
+            const key = platform.toUpperCase();
+            if (!platformColors[key]) {
+                platformColors[key] = colorPalette[colorIndex % colorPalette.length];
+                colorIndex++;
+            }
+            return platformColors[key];
+        }
+
+        function getSortedData(data) {
+            const arr = [...data];
+            if (currentSort === 'newest') return arr;
+            if (currentSort === 'oldest') return arr.reverse();
+            if (currentSort === 'az') return arr.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+            return arr;
+        }
+
+        function setSortMode(mode, btn) {
+            currentSort = mode;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyFilters();
+        }
+
+        function filterPlatform(platform, el) {
+            currentFilter = platform;
+            document.querySelectorAll('#platformFilters .sidebar-link').forEach(l => l.classList.remove('active'));
+            if (el) el.classList.add('active');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            let data = currentFilter === 'all' ? db : db.filter(i => i.web.toUpperCase() === currentFilter.toUpperCase());
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            if (term) {
+                data = data.filter(item =>
+                    item.name.toLowerCase().includes(term) ||
+                    item.web.toLowerCase().includes(term)
+                );
+            }
+            data = getSortedData(data);
+            render(data);
+        }
+
+        function buildPlatformFilters() {
+            const counts = {};
+            db.forEach(item => {
+                const key = item.web.toUpperCase();
+                counts[key] = (counts[key] || 0) + 1;
+            });
+
+            const container = document.getElementById('platformFilters');
+            let html = `<div class="sidebar-link ${currentFilter === 'all' ? 'active' : ''}" onclick="filterPlatform('all', this)">
+                <span class="platform-dot" style="background:#007aff"></span> ทั้งหมด <span class="ml-auto text-sm opacity-50">${db.length}</span>
+            </div>`;
+
+            Object.keys(counts).sort().forEach(key => {
+                const color = getPlatformColor(key);
+                html += `<div class="sidebar-link ${currentFilter === key ? 'active' : ''}" onclick="filterPlatform('${key}', this)">
+                    <span class="platform-dot" style="background:${color}"></span> ${key} <span class="ml-auto text-sm opacity-50">${counts[key]}</span>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = db.length;
+
+            const platforms = [...new Set(db.map(i => i.web.toUpperCase()))];
+            document.getElementById('statPlatforms').textContent = platforms.length;
+
+            document.getElementById('statLatest').textContent = db.length > 0 ? db[0].name : '-';
+
+            if (db.length > 0) {
+                const counts = {};
+                db.forEach(i => { counts[i.web.toUpperCase()] = (counts[i.web.toUpperCase()] || 0) + 1; });
+                const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+                document.getElementById('statTopPlatform').textContent = `${top} (${counts[top]})`;
+            } else {
+                document.getElementById('statTopPlatform').textContent = '-';
+            }
+        }
+
+        function render(data = db) {
+            const tbody = document.getElementById('tableBody');
+            const noData = document.getElementById('noData');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                noData.classList.remove('hidden');
+                document.getElementById('totalStats').innerText = `แสดง 0 จาก ${db.length} รายการ`;
+                return;
+            }
+
+            noData.classList.add('hidden');
+            data.forEach((item, index) => {
+                const color = getPlatformColor(item.web);
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-white/40 transition-all";
+                tr.innerHTML = `
+                    <td class="p-5 pl-7 text-center font-bold text-gray-300 text-lg">${index + 1}</td>
+                    <td class="p-5">
+                        <div class="font-bold text-gray-800 text-lg">${item.name}</div>
+                    </td>
+                    <td class="p-5">
+                        <span class="web-badge" style="background:${color}15;color:${color}">
+                            <span class="platform-dot" style="background:${color}"></span>${item.web}
+                        </span>
+                    </td>
+                    <td class="p-5 pr-7 text-center">
+                        <button onclick="removeItem(${db.indexOf(item)})" class="w-10 h-10 rounded-full hover:bg-red-50 text-red-300 hover:text-red-500 transition-all font-bold text-lg">✕</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('totalStats').innerText = `แสดง ${data.length} จาก ${db.length} รายการ`;
+        }
+
+        function addBulk() {
+            const webName = document.getElementById('webTagInput').value.trim() || "General";
+            const namesText = document.getElementById('bulkNames').value.trim();
+            if (!namesText) return;
+
+            const lines = namesText.split('\n');
+            lines.forEach(line => {
+                if (line.trim()) {
+                    db.unshift({ name: line.trim(), web: webName });
+                }
+            });
+
+            document.getElementById('bulkNames').value = '';
+            save();
+        }
+
+        function searchName() {
+            applyFilters();
+        }
+
+        function removeItem(i) {
+            if (confirm("ลบรายชื่อนี้?")) {
+                db.splice(i, 1);
+                save();
+            }
+        }
+
+        function clearAll() {
+            if (confirm("ต้องการล้างฐานข้อมูลทั้งหมด?")) {
+                db = [];
+                save();
+            }
+        }
+
+        function save() {
+            localStorage.setItem('accountDB', JSON.stringify(db));
+            buildPlatformFilters();
+            updateStats();
+            applyFilters();
+        }
+
+        function changeBg(theme) {
+            const body = document.body;
+            if (theme === 'dark') {
+                body.style.backgroundImage = "url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=2560')";
+            } else if (theme === 'sunset') {
+                body.style.backgroundImage = "url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&q=80&w=2560')";
+            } else {
+                body.style.backgroundImage = "url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=2564')";
+            }
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(db)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AccountHub_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        function importData(e) {
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                try {
+                    const imported = JSON.parse(event.target.result);
+                    db = [...imported, ...db];
+                    save();
+                    alert("นำเข้าสำเร็จ!");
+                } catch (err) { alert("ไฟล์ไม่ถูกต้อง"); }
+            };
+            reader.readAsText(e.target.files[0]);
+        }
+
+        buildPlatformFilters();
+        updateStats();
+        applyFilters();
+    </script>
+</body>
+</html>

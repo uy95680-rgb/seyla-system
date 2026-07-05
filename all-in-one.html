@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>By la Filter data - Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+    :root {
+        --bg-default: linear-gradient(135deg, #1892ad 1%, #9434ba 50%, #3499ba 40%, #8018ad 100%);
+        --ios-blur: transparent;
+        --ios-border: rgba(255, 255, 255, 0.6);
+        --btn-main-color: #007AFF;
+        --font-family: 'Noto Sans Thai', sans-serif;
+        --clock-bg-opacity: 1;
+        --clock-text-color: #ffffff;
+        --clock-size: 28px;
+        --ref-bg-rgb: 255, 255, 255;
+        --ref-opacity: 0.15;
+        --ref-text-color: #ffffff;
+        --ref-font-size: 16px;
+        --data-bg-rgb: 255, 255, 255;
+        --data-opacity: 0.15;
+        --data-text-color: #ffffff;
+        --data-font-size: 18px;
+        --settings-bg-rgb: 0, 0, 0;
+        --settings-opacity: 0.6;
+        --glow-1: rgba(24, 146, 173, 0.4);
+        --glow-2: rgba(148, 52, 186, 0.4);
+        --glow-3: rgba(255, 0, 128, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: var(--font-family);
+        background: var(--bg-default);
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: white;
+        transition: background 0.5s ease;
+        overflow-x: hidden;
+        position: relative;
+    }
+
+    .ambient-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.5;
+    }
+    .orb-1 { width: 400px; height: 400px; background: var(--glow-1); top: -100px; left: -100px; animation: orbFloat1 12s ease-in-out infinite; }
+    .orb-2 { width: 350px; height: 350px; background: var(--glow-2); bottom: -50px; right: -80px; animation: orbFloat2 15s ease-in-out infinite; }
+    .orb-3 { width: 250px; height: 250px; background: var(--glow-3); top: 50%; left: 50%; transform: translate(-50%, -50%); animation: orbFloat3 10s ease-in-out infinite; }
+    @keyframes orbFloat1 { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(80px, 60px) scale(1.1); } 66% { transform: translate(-40px, 100px) scale(0.9); } }
+    @keyframes orbFloat2 { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(-70px, -50px) scale(1.15); } 66% { transform: translate(50px, -80px) scale(0.85); } }
+    @keyframes orbFloat3 { 0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; } 50% { transform: translate(-30%, -60%) scale(1.3); opacity: 0.6; } }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+
+    .glass-card {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1.5px solid var(--ios-border) !important;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.1);
+        position: relative;
+        overflow: hidden;
+    }
+    .glass-card::before {
+        content: '';
+        position: absolute;
+        top: -50%; left: -50%;
+        width: 200%; height: 200%;
+        background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.05), transparent 30%);
+        animation: shimmerRotate 8s linear infinite;
+        pointer-events: none;
+    }
+    @keyframes shimmerRotate { to { transform: rotate(360deg); } }
+
+    .top-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 20px 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    #main-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        padding: 0 20px 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    #archive-screen, #random-game-screen {
+        display: none;
+        width: 95%;
+        max-width: 1000px;
+        padding: 20px;
+        animation: slideUp 0.5s ease;
+        position: relative;
+        z-index: 1;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    #live-clock {
+        color: var(--clock-text-color);
+        background: rgba(255, 255, 255, var(--clock-bg-opacity)) !important;
+        backdrop-filter: none !important;
+        font-size: var(--clock-size);
+        padding: 14px 40px;
+        border-radius: 50px;
+        font-weight: 700;
+        border: 1.5px solid var(--ios-border) !important;
+        margin-bottom: 0;
+        display: inline-block;
+        letter-spacing: 1.5px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.15);
+        position: relative;
+        z-index: 1;
+    }
+
+    button {
+        cursor: pointer;
+        border: none;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 18px;
+        font-weight: 600;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        position: relative;
+        overflow: hidden;
+    }
+    button:active { transform: scale(0.93); }
+    .btn-shine { overflow: hidden; }
+    .btn-shine::after {
+        content: '';
+        position: absolute;
+        top: -50%; left: -60%;
+        width: 40%; height: 200%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.6s ease;
+    }
+    .btn-shine:hover::after { left: 120%; }
+
+    .panel {
+        border-radius: 24px;
+        padding: 25px;
+        margin-bottom: 20px;
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s ease;
+        position: relative;
+        z-index: 1;
+    }
+    .panel:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
+
+    .panel-referral {
+        background: rgba(var(--ref-bg-rgb), var(--ref-opacity)) !important;
+        color: var(--ref-text-color);
+        font-size: var(--ref-font-size);
+        backdrop-filter: none !important;
+        border: 1.5px solid var(--ios-border) !important;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+        box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    }
+    .panel-data {
+        background: rgba(var(--data-bg-rgb), var(--data-opacity)) !important;
+        color: var(--data-text-color);
+        font-size: var(--data-font-size);
+        flex: 1;
+        min-width: 320px;
+        backdrop-filter: none !important;
+        border: 1.5px solid var(--ios-border) !important;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+        box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+    }
+
+    .btn-source {
+        background: rgba(255,255,255,0.08);
+        color: white;
+        padding: 10px 20px;
+        margin: 4px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 500;
+        backdrop-filter: blur(4px);
+    }
+    .btn-source:hover { background: var(--btn-main-color); border-color: rgba(255,255,255,0.3); box-shadow: 0 0 20px rgba(0,122,255,0.3); }
+
+    textarea {
+        width: 100%;
+        height: 280px;
+        padding: 18px;
+        border-radius: 18px;
+        border: 1.5px solid rgba(255,255,255,0.08);
+        font-size: inherit;
+        background: rgba(0,0,0,0.25);
+        color: white;
+        font-family: inherit;
+        box-sizing: border-box;
+        resize: none;
+        outline: none;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    textarea:focus { border-color: var(--btn-main-color); box-shadow: 0 0 0 3px rgba(0,122,255,0.15); }
+    textarea::placeholder { color: rgba(255,255,255,0.3); }
+
+    .settings-panel {
+        background: rgba(var(--settings-bg-rgb), var(--settings-opacity)) !important;
+        backdrop-filter: blur(0px);
+        color: white;
+        padding: 28px;
+        border-radius: 28px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        border: 1.5px solid var(--ios-border) !important;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        position: relative;
+        z-index: 1;
+    }
+    .setting-group {
+        background: rgba(255,255,255,0.04);
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,0.05);
+        transition: background 0.3s;
+    }
+    .setting-group:hover { background: rgba(255,255,255,0.07); }
+    .setting-item label {
+        font-size: 13px;
+        color: #a1a1a6;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 400;
+    }
+    .val-label { color: var(--btn-main-color); font-weight: 700; font-size: 13px; }
+
+    input[type="range"] {
+        -webkit-appearance: none;
+        background: rgba(255,255,255,0.08);
+        height: 5px;
+        border-radius: 10px;
+        margin: 10px 0;
+        width: 100%;
+        transition: background 0.3s;
+    }
+    input[type="range"]:hover { background: rgba(255,255,255,0.12); }
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px; height: 20px;
+        background: white;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 0 12px rgba(0,0,0,0.4), 0 0 0 3px rgba(0,122,255,0.2);
+        transition: box-shadow 0.2s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { box-shadow: 0 0 16px rgba(0,0,0,0.5), 0 0 0 5px rgba(0,122,255,0.3); }
+
+    .white-container {
+        background: rgba(255,255,255,0.96);
+        padding: 35px;
+        border-radius: 28px;
+        color: #333;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+        border: 1px solid rgba(255,255,255,0.8);
+    }
+
+    .btn-random-provider { flex: 1; min-width: 120px; padding: 16px 10px; color: white; border-radius: 18px; font-weight: 600; font-size: 14px; letter-spacing: 0.3px; }
+    .btn-pg { background: linear-gradient(135deg, #FF9500, #FF5E00); box-shadow: 0 4px 15px rgba(255,94,0,0.3); }
+    .btn-amb { background: linear-gradient(135deg, #AF52DE, #5856D6); box-shadow: 0 4px 15px rgba(88,86,214,0.3); }
+    .btn-xo { background: linear-gradient(135deg, #FFCC00, #FF9500); color: #000; box-shadow: 0 4px 15px rgba(255,149,0,0.3); }
+    .btn-pp { background: linear-gradient(135deg, #FF3B30, #C40000); box-shadow: 0 4px 15px rgba(255,59,48,0.3); }
+    .btn-comfort { background: linear-gradient(135deg, #FF2D55, #D11F4A); box-shadow: 0 4px 15px rgba(255,45,85,0.3); }
+    .btn-relax { background: linear-gradient(135deg, #2193b0, #6dd5ed) !important; box-shadow: 0 4px 15px rgba(33,147,176,0.3) !important; }
+    .btn-nextspin { background: linear-gradient(135deg, #00b09b, #96c93d) !important; box-shadow: 0 4px 15px rgba(0,176,155,0.3) !important; }
+    .btn-nolimit { background: linear-gradient(135deg, #434343, #000000) !important; border: 1px solid rgba(255,255,255,0.15) !important; box-shadow: 0 4px 15px rgba(0,0,0,0.4) !important; }
+
+    .result-box {
+        font-size: 17px;
+        background: rgba(0,0,0,0.05);
+        padding: 25px;
+        border-radius: 20px;
+        margin-top: 15px;
+        white-space: pre-line;
+        min-height: 150px;
+        border: 1px solid #e0e0e0;
+        color: #1c1c1e;
+        line-height: 1.7;
+        font-weight: 400;
+    }
+
+    .quick-link-container { display: flex !important; gap: 12px !important; padding: 10px !important; margin-top: 16px !important; justify-content: center; }
+    .btn-quick-event { flex: 1 !important; background: linear-gradient(135deg, #FF2D55 0%, #eeff00 100%) !important; color: white !important; padding: 18px 12px !important; border-radius: 18px !important; border: 1.5px solid rgba(255,255,255,0.25) !important; font-size: 15px !important; font-weight: 700 !important; box-shadow: 0 0 25px rgba(255,45,85,0.35) !important; }
+    .btn-quick-game { flex: 1 !important; background: linear-gradient(135deg, #5856D6 0%, #ff00d9 100%) !important; color: white !important; padding: 18px 12px !important; border-radius: 18px !important; border: 1.5px solid rgba(255,255,255,0.25) !important; font-size: 15px !important; font-weight: 700 !important; box-shadow: 0 0 25px rgba(88,86,214,0.35) !important; }
+    .btn-quick-report { flex: 1 !important; background: linear-gradient(135deg, #d656d6 0%, #00ff99 100%) !important; color: white !important; padding: 18px 12px !important; border-radius: 18px !important; border: 1.5px solid rgba(255,255,255,0.25) !important; font-size: 15px !important; font-weight: 700 !important; box-shadow: 0 0 25px rgba(0,255,153,0.35) !important; }
+    .btn-quick-event:hover, .btn-quick-game:hover, .btn-quick-report:hover { transform: translateY(-3px) scale(1.02) !important; box-shadow: 0 0 35px rgba(255,255,255,0.25) !important; }
+
+    .btn-glow-ani { position: relative; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.2) !important; transition: filter 0.4s ease, box-shadow 0.4s ease !important; animation: floating-btn 3s ease-in-out infinite; }
+    .btn-glow-ani::before { content: ''; position: absolute; top: -50%; left: -60%; width: 40%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); transform: skewX(-20deg); transition: left 0.7s ease; pointer-events: none; }
+    .btn-glow-ani:hover::before { left: 130%; }
+    .btn-glow-ani:hover { filter: brightness(1.2); box-shadow: 0 0 25px rgba(255, 255, 255, 0.25) !important; }
+    @keyframes floating-btn { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+    .glow-orange { background: linear-gradient(135deg, #FF9500, #FF5E00) !important; box-shadow: 0 4px 18px rgba(255,94,0,0.3) !important; }
+    .glow-blue { background: linear-gradient(135deg, #007AFF, #5856D6) !important; box-shadow: 0 4px 18px rgba(0,122,255,0.3) !important; }
+    .glow-green { background: linear-gradient(135deg, #34C759, #30D158) !important; box-shadow: 0 4px 18px rgba(52,199,89,0.3) !important; }
+    .glow-red { background: linear-gradient(135deg, #FF3B30, #FF2D55) !important; box-shadow: 0 4px 18px rgba(255,59,48,0.3) !important; }
+    .glow-purple { background: linear-gradient(135deg, #5856D6, #AF52DE) !important; box-shadow: 0 4px 18px rgba(88,86,214,0.3) !important; }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+    .toast {
+        background: rgba(30,30,30,0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        color: white;
+        padding: 14px 22px;
+        border-radius: 16px;
+        margin-bottom: 10px;
+        border: 1px solid rgba(255,255,255,0.1);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        animation: slideInRight 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), fadeOut 0.5s 2.5s forwards;
+    }
+    @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes fadeOut { to { transform: translateX(20px); opacity: 0; visibility: hidden; } }
+
+    .clock-neon { text-shadow: 0 0 10px var(--clock-text-color), 0 0 20px var(--clock-text-color), 0 0 40px var(--clock-text-color); letter-spacing: 4px; }
+    .clock-outline { background: none !important; border: 2px solid var(--ios-border) !important; -webkit-text-stroke: 1px var(--clock-text-color); color: transparent !important; text-shadow: none !important; }
+    .clock-glass { background: rgba(255,255,255,0.08) !important; border: 1px solid rgba(255,255,255,0.3) !important; }
+
+    .glass-panel-dynamic { background: rgba(var(--data-bg-rgb), var(--data-opacity)) !important; backdrop-filter: none !important; border: 1.5px solid var(--ios-border) !important; }
+    #random-game-screen, #random-game-screen h2, #random-game-screen div, #random-game-screen span { color: #FFFFFF !important; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); }
+    #randomResultBox { color: #FFFFFF !important; background: rgba(0, 0, 0, 0.4) !important; border: 1.5px solid rgba(255, 255, 255, 0.15) !important; font-size: 17px; font-weight: 400; backdrop-filter: blur(4px); }
+
+    .color-picker-group { display: flex; gap: 10px; align-items: center; background: rgba(0,0,0,0.25); padding: 10px 15px; border-radius: 20px; margin: 5px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(4px); }
+    .color-picker-group label { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .color-picker-group span { font-size: 10px; color: rgba(255,255,255,0.6); font-weight: 400; }
+    .color-picker-group input[type="color"] { width: 28px; height: 28px; border: none; cursor: pointer; background: none; border-radius: 50%; }
+
+    .sub-web-btn { background: rgba(255,255,255,0.06); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 14px 18px; border-radius: 14px; font-size: 14px; font-weight: 500; text-align: left; display: flex; justify-content: space-between; align-items: center; transition: all 0.25s ease; cursor: pointer; }
+    .sub-web-btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); transform: translateX(4px); }
+
+    #quickMenuModal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        z-index: 9999;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        align-items: center;
+        justify-content: center;
+    }
+    #quickMenuModal .glass-card { width: 90%; max-width: 420px; padding: 28px; text-align: center; }
+    #quickMenuModal h3 { margin: 0 0 18px 0; color: white; font-weight: 600; font-size: 17px; }
+    #menuButtons { display: grid; grid-template-columns: 1fr; gap: 8px; max-height: 400px; overflow-y: auto; padding: 4px; }
+
+    .panel h3, .panel h4 { font-weight: 600; letter-spacing: 0.3px; }
+
+    /* === แถบปุ่มด้านบนของแผงแนะนำ === */
+    .referral-top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .referral-top-bar h3 { margin: 0; white-space: nowrap; }
+    .referral-top-btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .referral-top-btns .nav-btn {
+        padding: 10px 16px;
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    /* === DRAWER === */
+    #drawer-handle {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 0 4px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        max-width: 1100px;
+    }
+    .handle-bar {
+        width: 48px; height: 5px;
+        background: rgba(255,255,255,0.35);
+        border-radius: 10px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #drawer-handle:hover .handle-bar { width: 60px; background: rgba(255,255,255,0.55); }
+    #drawer-handle.open .handle-bar { width: 60px; background: rgba(255, 100, 100, 0.5); }
+    .handle-pill {
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        padding: 11px 32px;
+        border-radius: 50px;
+        border: 1.5px solid rgba(255,255,255,0.15);
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    #drawer-handle:hover .handle-pill {
+        background: rgba(255,255,255,0.14);
+        transform: translateY(2px);
+        box-shadow: 0 6px 30px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+        border-color: rgba(255,255,255,0.25);
+    }
+    #drawer-handle.open .handle-pill {
+        background: rgba(255, 59, 48, 0.12);
+        border-color: rgba(255, 59, 48, 0.3);
+        box-shadow: 0 4px 24px rgba(255, 59, 48, 0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    #drawer-handle.open:hover .handle-pill {
+        background: rgba(255, 59, 48, 0.2);
+        box-shadow: 0 6px 30px rgba(255, 59, 48, 0.25), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .handle-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px; height: 20px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.1);
+        font-size: 10px;
+        transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+        flex-shrink: 0;
+    }
+    #drawer-handle.open .handle-arrow { transform: rotate(180deg); background: rgba(255, 59, 48, 0.2); }
+    @keyframes handleGlow {
+        0%, 100% { box-shadow: 0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 0 rgba(0,122,255,0); }
+        50% { box-shadow: 0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 6px rgba(0,122,255,0.08); }
+    }
+    #drawer-handle:not(.open) .handle-pill { animation: handleGlow 3s ease-in-out infinite; }
+
+    #drawer-wrapper {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        width: 100%;
+        max-width: 1100px;
+    }
+    #drawer-wrapper.open { grid-template-rows: 1fr; }
+    #drawer-inner { overflow: hidden; }
+    #drawer-inner .panel-referral,
+    #drawer-inner .panel-data,
+    #drawer-inner .settings-panel { animation: none !important; }
+
+    #drawer-backdrop {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0);
+        pointer-events: none;
+        transition: background 0.45s ease;
+        z-index: 0;
+    }
+    #drawer-backdrop.active { background: rgba(0,0,0,0.2); pointer-events: all; }
+
+    @media (max-width: 768px) {
+        .referral-top-btns .nav-btn { padding: 8px 12px; font-size: 11px; }
+        .quick-link-container { flex-direction: column; }
+        .btn-quick-event, .btn-quick-game, .btn-quick-report { font-size: 14px !important; padding: 14px !important; }
+        .settings-panel { padding: 18px; gap: 14px; }
+        .setting-group { padding: 16px; }
+        .handle-pill { padding: 10px 26px; font-size: 12px; }
+    }
+    </style>
+</head>
+<body>
+    <video autoplay muted loop playsinline id="bg-video" style="
+        position: fixed; top: 50%; left: 50%;
+        min-width: 100%; min-height: 100%;
+        width: auto; height: auto; z-index: -2;
+        transform: translate(-50%, -50%);
+        object-fit: cover; display: none;
+    "></video>
+
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+
+    <div id="drawer-backdrop" onclick="closeDrawer()"></div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- เฉพาะนาฬิกา -->
+    <div class="top-section">
+        <div id="live-clock"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <div id="drawer-handle">
+            <div class="handle-bar"></div>
+            <div class="handle-pill" id="handlePill">
+                <span class="handle-arrow">▼</span>
+                <span id="handle-text">เปิดแผงทำงาน</span>
+            </div>
+        </div>
+
+        <div id="drawer-wrapper">
+            <div id="drawer-inner">
+
+                <!-- Referral Panel — รวมปุ่มทั้งหมดในแถบบน -->
+                <div class="panel panel-referral">
+                    <div class="referral-top-bar">
+                        <h3>📍 เลือกคนแนะนำ</h3>
+                        <div class="referral-top-btns">
+                            <a href="ประสานงาน.html" style="text-decoration:none;">
+                                <button class="nav-btn btn-glow-ani glow-blue btn-shine" style="color:white;">📋 ประสานงาน</button>
+                            </a>
+                            <a href="all-in-one.html" style="text-decoration:none;">
+                                <button class="nav-btn btn-glow-ani glow-blue btn-shine" style="color:white;">📝 โน้ตข้อมูล</button>
+                            </a>
+                            <a href="สเต้ทเม้น.html" style="text-decoration:none;">
+                                <button class="nav-btn btn-glow-ani glow-purple btn-shine" style="color:white;">🖼️ สเต้ทเม้น</button>
+                            </a>
+                            <a href="บัญชีขึ้นลง.html" style="text-decoration:none;">
+                                <button class="nav-btn btn-glow-ani glow-green btn-shine" style="color:white;">🔍 ตรวจเลขบัญชี</button>
+                            </a>
+                            <button onclick="switchPage('random-game-screen')" class="nav-btn btn-glow-ani glow-orange btn-shine" style="color:white;">🎮 สุ่มเกมส์</button>
+                            <button onclick="switchPage('archive-screen')" class="nav-btn btn-glow-ani glow-red btn-shine" style="color:white;">📚 คลังตอบลูกค้า</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="margin-bottom: 16px; background: rgba(255,255,255,0.06);">
+                        <div class="quick-link-container">
+                            <button onclick="showQuickMenu('event')" class="btn-quick-event btn-glow-ani btn-shine">🎁 รวมเว็บกิจกรรม</button>
+                            <button onclick="showQuickMenu('game')" class="btn-quick-game btn-glow-ani btn-shine">🎮 เข้าหน้าเล่นเกม</button>
+                            <a href="รายงานปัญหาประจำวันกลุ่มA.html" style="text-decoration: none; flex: 1;">
+                                <button class="btn-quick-report btn-glow-ani btn-shine" style="width: 100%;">📃 รายงานปัญหา</button>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
+                        <button class="btn-source btn-glow-ani btn-shine" onclick="insertReferral('Google')">🌐 Google</button>
+                        <button class="btn-source btn-glow-ani btn-shine" onclick="insertReferral('Fb')">🔵 Facebook</button>
+                        <button class="btn-source btn-glow-ani btn-shine" onclick="insertReferral('YouTube')">🔴 YouTube</button>
+                        <button class="btn-source btn-glow-ani btn-shine" onclick="insertReferral('Tiktok')">🎵 Tiktok</button>
+                        <button class="btn-source btn-glow-ani btn-shine" onclick="insertReferral('SMS')">📱 SMS</button>
+                        <button class="btn-source btn-glow-ani btn-shine" onclick="insertReferral('เพื่อนแนะนำ')">🤝 เพื่อนแนะนำ</button>
+                        <button class="btn-source btn-glow-ani glow-orange btn-shine" onclick="insertReferral('อื่นๆ')">❓ อื่นๆ</button>
+
+                        <div class="color-picker-group">
+                            <label>
+                                <span>พื้นหลัง</span>
+                                <input type="color" id="bg-picker" oninput="customTheme()">
+                            </label>
+                            <label>
+                                <span>ตัวหนังสือ</span>
+                                <input type="color" id="text-picker" oninput="customTheme()">
+                            </label>
+                            <button onclick="resetToTheme()" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.15); color: white; border-radius: 10px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 500;">🔄 รีเซ็ต</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Panels -->
+                <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                    <div class="panel panel-data">
+                        <h3 style="margin-top:0">📥 ข้อมูลต้นฉบับ</h3>
+                        <textarea id="inputData" placeholder="วางข้อมูลจากลูกค้าที่นี่..." oninput="processData()"></textarea>
+                        <button onclick="processData()" class="btn-glow-ani glow-blue btn-shine" style="width:100%; padding:14px; color:white; margin-top:14px; font-size:15px;">🚀 ประมวลผลด่วน</button>
+                    </div>
+                    <div class="panel panel-data">
+                        <h3 style="margin-top:0">📤 ผลลัพธ์</h3>
+                        <textarea id="outputData" readonly placeholder="ผลลัพธ์จะปรากฏที่นี่..."></textarea>
+                        <div style="display:flex; gap:12px; margin-top:14px;">
+                            <button onclick="copyData()" id="copyBtn" class="btn-glow-ani glow-green btn-shine" style="flex:2; padding:14px; color:white;">📋 คัดลอกข้อมูล</button>
+                            <button onclick="clearData()" class="btn-glow-ani glow-red btn-shine" style="flex:1; padding:14px; color:white;">🗑️ ล้าง</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Panel -->
+                <div class="settings-panel">
+                    <div class="setting-group">
+                        <h4 style="margin:0 0 15px 0; color:#007AFF; display:flex; align-items:center; gap:8px;">🕒 นาฬิกา</h4>
+                        <div class="setting-item">
+                            <label>ขนาด <span id="clockS" class="val-label">28px</span></label>
+                            <input type="range" id="input-clock-size" min="0" max="100" value="28" oninput="updateStyle('--clock-size', this.value+'px', 'clockS', 'px')">
+                        </div>
+                        <div class="setting-item" style="margin-top:15px;">
+                            <label>รูปแบบนาฬิกา</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                                <button onclick="changeClockStyle('default')" class="btn-shine" style="font-size:12px; padding:7px; background:rgba(255,255,255,0.08); color:white; border:1px solid rgba(255,255,255,0.1); border-radius:10px;">มาตรฐาน</button>
+                                <button onclick="changeClockStyle('clock-neon')" class="btn-shine" style="font-size:12px; padding:7px; background:rgba(255,255,255,0.08); color:white; border:1px solid rgba(255,255,255,0.1); border-radius:10px;">นีออน</button>
+                                <button onclick="changeClockStyle('clock-outline')" class="btn-shine" style="font-size:12px; padding:7px; background:rgba(255,255,255,0.08); color:white; border:1px solid rgba(255,255,255,0.1); border-radius:10px;">ลายเส้น</button>
+                                <button onclick="changeClockStyle('clock-glass')" class="btn-shine" style="font-size:12px; padding:7px; background:rgba(255,255,255,0.08); color:white; border:1px solid rgba(255,255,255,0.1); border-radius:10px;">กระจก</button>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>ความใส <span id="clockO" class="val-label">100%</span></label>
+                            <input type="range" id="input-clock-bg-opacity" min="0" max="100" value="100" oninput="updateStyle('--clock-bg-opacity', this.value/100, 'clockO', '%')">
+                        </div>
+                        <div class="setting-item">
+                            <label>สีตัวเลข</label>
+                            <input type="color" id="input-clock-text-color" value="#ffffff" onchange="updateStyle('--clock-text-color', this.value)" style="width:100%; border:none; height:30px; border-radius:8px; cursor:pointer;">
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <h4 style="margin:0 0 15px 0; color:#5856D6;">🖼️ ระบบ & พื้นหลัง</h4>
+                        <div class="setting-item">
+                            <label>เปลี่ยนรูปพื้นหลัง</label>
+                            <input type="file" accept="image/*" onchange="uploadBg(this)" style="font-size:12px; color:#ccc;">
+                        </div>
+                        <div class="setting-item" style="margin-top:10px;">
+                            <label>เปลี่ยนวิดีโอพื้นหลัง</label>
+                            <input type="file" accept="video/*" onchange="uploadVideoBg(this)" style="font-size:12px; color:#ccc;">
+                        </div>
+                        <div class="setting-item">
+                            <label>ความใสแผงตั้งค่า <span id="setO" class="val-label">60%</span></label>
+                            <input type="range" id="input-settings-opacity" min="10" max="100" value="60" oninput="updateStyle('--settings-opacity', this.value/100, 'setO', '%')">
+                        </div>
+                        <button onclick="resetSettings()" class="btn-shine" style="width:100%; background:rgba(255,59,48,0.1); color:#FF3B30; padding:9px; font-size:13px; margin-top:10px; border:1px solid rgba(255,59,48,0.2); border-radius:12px;">🔄 รีเซ็ตค่าทั้งหมด</button>
+                    </div>
+                    <div class="setting-group">
+                        <h4 style="margin:0 0 15px 0; color:#FF9500;">📍 แผงแนะนำ</h4>
+                        <div class="setting-item">
+                            <label>ขนาดอักษร <span id="refS" class="val-label">16px</span></label>
+                            <input type="range" id="input-ref-font-size" min="0" max="100" value="16" oninput="updateStyle('--ref-font-size', this.value+'px', 'refS', 'px')">
+                        </div>
+                        <div class="setting-item">
+                            <label>ความใส <span id="refO" class="val-label">15%</span></label>
+                            <input type="range" id="input-ref-opacity" min="0" max="100" value="15" oninput="updateStyle('--ref-opacity', this.value/100, 'refO', '%')">
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <h4 style="margin:0 0 15px 0; color:#34C759;">📥 แผงข้อมูล</h4>
+                        <div class="setting-item">
+                            <label>ขนาดอักษร <span id="dataS" class="val-label">18px</span></label>
+                            <input type="range" id="input-data-font-size" min="0" max="100" value="18" oninput="updateStyle('--data-font-size', this.value+'px', 'dataS', 'px')">
+                        </div>
+                        <div class="setting-item">
+                            <label>ความใส <span id="dataO" class="val-label">15%</span></label>
+                            <input type="range" id="input-data-opacity" min="0" max="100" value="15" oninput="updateStyle('--data-opacity', this.value/100, 'dataO', '%')">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Menu Modal -->
+    <div id="quickMenuModal">
+        <div class="glass-card" style="width:90%; max-width:420px; padding:28px; text-align:center;">
+            <h3 id="menuTitle">เลือกเว็บไซต์</h3>
+            <div id="menuButtons" style="display:grid; grid-template-columns: 1fr; gap:8px; max-height: 400px; overflow-y: auto; padding: 4px;"></div>
+            <button onclick="closeQuickMenu()" class="btn-shine" style="margin-top:18px; width:100%; background:rgba(255,59,48,0.08); color:#FF3B30; border:1px solid rgba(255,59,48,0.2); padding:12px; border-radius:14px; font-size:14px;">ยกเลิก</button>
+        </div>
+    </div>
+
+    <!-- Archive Screen -->
+    <div id="archive-screen">
+        <div class="white-container">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <button onclick="switchPage('main-content')" class="btn-shine" style="background: #8E8E93; color: white; padding: 10px 20px; border-radius:14px;">⬅ กลับ</button>
+                    <h2 style="margin:15px 0 0 0; color:#1c1c1e; font-size:24px;">🚀 คลังตอบลูกค้า</h2>
+                </div>
+                <button class="btn-shine" style="background:#34C759; color:white; padding:12px 22px; border-radius:14px; box-shadow: 0 4px 15px rgba(52,199,89,0.3);" onclick="addRow()">+ เพิ่มใหม่</button>
+            </div>
+            <input type="text" id="searchInput" style="width:100%; padding:14px 18px; margin-bottom:20px; border:1.5px solid #e0e0e0; border-radius:14px; font-size:15px; outline:none; transition: border 0.3s, box-shadow 0.3s;" placeholder="🔍 ค้นหาหัวข้อ..." onkeyup="filterTable()" onfocus="this.style.borderColor='#007AFF'; this.style.boxShadow='0 0 0 3px rgba(0,122,255,0.1)';" onblur="this.style.borderColor='#e0e0e0'; this.style.boxShadow='none';">
+            <div style="overflow-x:auto;">
+                <table id="contentTable" style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr style="border-bottom:2px solid #eee;">
+                            <th style="padding:14px; text-align:left; font-weight:600; color:#666; font-size:13px;">หัวข้อ</th>
+                            <th style="padding:14px; text-align:left; font-weight:600; color:#666; font-size:13px;">เนื้อหา</th>
+                            <th style="padding:14px; text-align:center; font-weight:600; color:#666; font-size:13px;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Random Game Screen -->
+    <div id="random-game-screen">
+        <div class="white-container glass-panel-dynamic" style="max-width: 650px; margin: auto; color: white;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div id="random-screen-date" class="random-date-display"></div>
+                <div id="random-screen-clock" style="font-size: 32px; font-weight: 700;"></div>
+            </div>
+            <button onclick="switchPage('main-content')" class="btn-glow-ani btn-shine" style="background: rgba(255,255,255,0.12); color: white; padding: 10px 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2);">⬅ กลับหน้าหลัก</button>
+            <h2 style="color:white; margin-top: 0; margin-bottom: 18px; font-size:22px;">🎮 ระบบสุ่มเกมส์ & คำปลอบ</h2>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:18px;">
+                <button class="btn-random-provider btn-pg btn-glow-ani btn-shine" onclick="doRandomGames('PG')">PG Soft</button>
+                <button class="btn-random-provider btn-amb btn-glow-ani btn-shine" onclick="doRandomGames('AMB')">AMB Slot</button>
+                <button class="btn-random-provider btn-xo btn-glow-ani btn-shine" onclick="doRandomGames('XO')">Slot XO</button>
+                <button class="btn-random-provider btn-pp btn-glow-ani btn-shine" onclick="doRandomGames('PP')">Pragmatic</button>
+                <button onclick="randomGame('relax')" class="btn-random-provider btn-relax btn-glow-ani btn-shine">🎰 Relax</button>
+                <button onclick="randomGame('nextspin')" class="btn-random-provider btn-nextspin btn-glow-ani btn-shine">🎡 Nextspin</button>
+                <button onclick="randomGame('nolimit')" class="btn-random-provider btn-nolimit btn-glow-ani btn-shine">💀 Nolimit</button>
+                <button onclick="randomGame('jili')" class="btn-random-provider btn-glow-ani btn-shine" style="background: linear-gradient(135deg, #FFD700, #FF8C00); color: #000; box-shadow: 0 4px 15px rgba(255,140,0,0.3);">🎰 Jili</button>
+                <button class="btn-random-provider btn-comfort btn-glow-ani btn-shine" onclick="doRandomComfort()" style="grid-column: span 2;">❤️ สุ่มคำปลอบใจลูกค้า</button>
+            </div>
+
+            <div id="randomResultBox" class="result-box">เลือกรายการด้านบนเพื่อเริ่มสุ่ม...</div>
+            <button onclick="copyRandomResult()" class="btn-glow-ani glow-blue btn-shine" style="width: 100%; padding: 15px; margin-top: 14px; font-size:15px; color: white;">📋 คัดลอกผลลัพธ์</button>
+            <div id="copyRandomMsg" style="color: #34C759; font-weight: 600; margin-top: 12px; display: none; text-align: center; font-size: 14px;">✅ คัดลอกเรียบร้อย!</div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align:center; margin-top:60px; padding-bottom:40px; opacity:0.4; position:relative; z-index:1;">
+        <h1 style="font-size:28px; margin:0; font-weight:300; letter-spacing:6px;">Byla</h1>
+        <p style="font-size:14px; font-weight:300; letter-spacing:1px;">© 2026 Matching Software Solution • Ongoing Innovation</p>
+    </div>
+
+    <script>
+    let drawerOpen = false;
+    let touchStartY = 0;
+    let touchMoved = false;
+    let preventDrawerClick = false;
+
+    const drawerHandle = document.getElementById('drawer-handle');
+    const drawerWrapper = document.getElementById('drawer-wrapper');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const handleText = document.getElementById('handle-text');
+
+    function openDrawer() {
+        if (drawerOpen) return;
+        drawerOpen = true;
+        drawerWrapper.classList.add('open');
+        drawerHandle.classList.add('open');
+        drawerBackdrop.classList.add('active');
+        handleText.textContent = 'ปิดแผงทำงาน';
+    }
+
+    function closeDrawer() {
+        if (!drawerOpen) return;
+        drawerOpen = false;
+        drawerWrapper.classList.remove('open');
+        drawerHandle.classList.remove('open');
+        drawerBackdrop.classList.remove('active');
+        handleText.textContent = 'เปิดแผงทำงาน';
+    }
+
+    function toggleDrawer() {
+        if (drawerOpen) closeDrawer();
+        else openDrawer();
+    }
+
+    drawerHandle.addEventListener('click', function(e) {
+        if (preventDrawerClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            preventDrawerClick = false;
+            return;
+        }
+        toggleDrawer();
+    });
+
+    drawerHandle.addEventListener('touchstart', function(e) {
+        touchStartY = e.touches[0].clientY;
+        touchMoved = false;
+    }, { passive: true });
+
+    drawerHandle.addEventListener('touchmove', function(e) { touchMoved = true; }, { passive: true });
+
+    drawerHandle.addEventListener('touchend', function(e) {
+        if (!touchMoved) return;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(deltaY) > 35) {
+            if (deltaY > 0 && !drawerOpen) { openDrawer(); preventDrawerClick = true; }
+            else if (deltaY < 0 && drawerOpen) { closeDrawer(); preventDrawerClick = true; }
+        }
+    }, { passive: true });
+
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && drawerOpen) closeDrawer(); });
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const icon = type === 'success' ? '✅' : '🗑️';
+        toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    window.onload = function() {
+        applySavedStyles();
+        tick();
+        applyCustomTheme();
+        const savedBg = localStorage.getItem('bylaBg');
+        if (savedBg) document.body.style.backgroundImage = `url('${savedBg}')`;
+        const savedClockStyle = localStorage.getItem('selectedClockStyle');
+        if (savedClockStyle) changeClockStyle(savedClockStyle);
+    };
+
+    function tick() {
+        const now = new Date();
+        const clockEl = document.getElementById('live-clock');
+        if(clockEl) clockEl.innerText = "📅 " + now.toLocaleDateString('th-TH') + "  |  🕒 " + now.toLocaleTimeString('th-TH');
+    }
+    setInterval(tick, 1000);
+
+    function applySavedStyles() {
+        const savedSettings = JSON.parse(localStorage.getItem('bylaSettings')) || {};
+        for (const [variable, value] of Object.entries(savedSettings)) {
+            document.documentElement.style.setProperty(variable, value);
+            const inputId = 'input-' + variable.replace('--', '');
+            const inputEl = document.getElementById(inputId);
+            if (inputEl) {
+                if (variable.includes('opacity')) inputEl.value = parseFloat(value) * 100;
+                else inputEl.value = parseInt(value.toString().replace('px',''));
+            }
+            const labelMap = {
+                '--clock-size': 'clockS', '--clock-bg-opacity': 'clockO',
+                '--settings-opacity': 'setO', '--ref-font-size': 'refS',
+                '--ref-opacity': 'refO', '--data-font-size': 'dataS',
+                '--data-opacity': 'dataO'
+            };
+            if (labelMap[variable]) {
+                const lbl = document.getElementById(labelMap[variable]);
+                if (lbl) {
+                    let unit = variable.includes('size') ? 'px' : '%';
+                    let disp = value.toString().replace('px','');
+                    if(unit === '%') disp = Math.round(parseFloat(value)*100);
+                    lbl.innerText = disp + unit;
+                }
+            }
+        }
+        const savedBg = localStorage.getItem('bylaBg');
+        if (savedBg) document.body.style.backgroundImage = `url('${savedBg}')`;
+    }
+
+    function updateStyle(variable, value, labelId, unit) {
+        document.documentElement.style.setProperty(variable, value);
+        if(labelId) {
+            let displayVal = value;
+            if(unit === '%') displayVal = Math.round(parseFloat(value) * 100);
+            if(unit === 'px') displayVal = value.toString().replace('px','');
+            const lbl = document.getElementById(labelId);
+            if(lbl) lbl.innerText = displayVal + unit;
+        }
+        const settings = JSON.parse(localStorage.getItem('bylaSettings')) || {};
+        settings[variable] = value;
+        localStorage.setItem('bylaSettings', JSON.stringify(settings));
+    }
+
+    function switchPage(pageId) {
+        closeDrawer();
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('archive-screen').style.display = 'none';
+        document.getElementById('random-game-screen').style.display = 'none';
+        const target = document.getElementById(pageId);
+        if(target) target.style.display = pageId === 'main-content' ? 'flex' : 'block';
+        applySavedStyles();
+        if(pageId === 'archive-screen') loadArchive();
+    }
+
+    function resetSettings() {
+        if(confirm("ต้องการรีเซ็ตการตั้งค่าทั้งหมดใช่หรือไม่?")) {
+            localStorage.removeItem('bylaSettings');
+            localStorage.removeItem('bylaBg');
+            window.location.reload();
+        }
+    }
+
+    function insertReferral(source) {
+        const inputEl = document.getElementById('inputData');
+        let text = inputEl.value;
+        const regex = /^คนแนะนำ:.*$/m;
+        if (regex.test(text)) { inputEl.value = text.replace(regex, `คนแนะนำ: ${source}`); }
+        else { inputEl.value = text.trim() + (text.trim() ? "\n" : "") + `คนแนะนำ: ${source}`; }
+        processData();
+    }
+
+    function processData() {
+        const input = document.getElementById('inputData').value;
+        if (!input.trim()) { document.getElementById('outputData').value = ""; return; }
+        const fields = [
+            { k: "Username", r: /Username\s*([\s\S]*?)(?:ชื่อเล่น|ชื่อ-นามสกุล:|เบอร์โทร:|ธนาคาร:|เลขที่บัญชี:|Line:|คนแนะนำ:|$)/i },
+            { k: "ชื่อเล่น", r: /ชื่อเล่น\s*([\s\S]*?)(?:ชื่อ-นามสกุล:|เบอร์โทร:|ธนาคาร:|เลขที่บัญชี:|Line:|คนแนะนำ:|$)/i },
+            { k: "ชื่อ-นามสกุล", r: /ชื่อ-นามสกุล:\s*([\s\S]*?)(?:เบอร์โทร:|ธนาคาร:|เลขที่บัญชี:|Line:|คนแนะนำ:|$)/i },
+            { k: "เบอร์โทร", r: /เบอร์โทร:\s*([\s\S]*?)(?:ธนาคาร:|เลขที่บัญชี:|Line:|คนแนะนำ:|$)/i },
+            { k: "ธนาคาร", r: /ธนาคาร:\s*([\s\S]*?)(?:เลขที่บัญชี:|Line:|คนแนะนำ:|$)/i },
+            { k: "เลขที่บัญชี", r: /เลขที่บัญชี:\s*([\s\S]*?)(?:Line:|คนแนะนำ:|$)/i },
+            { k: "Line", r: /Line:\s*([\s\S]*?)(?:คนแนะนำ:|$)/i },
+            { k: "คนแนะนำ", r: /คนแนะนำ:\s*([\s\S]*?)(?:$)/i }
+        ];
+        let data = {};
+        fields.forEach(f => { const m = input.match(f.r); if (m) data[f.k] = m[1].trim(); });
+        const bankMap = { "กสิกร": "KBANK", "ไทยพานิชย์": "SCB", "กรุงไทย": "KTB", "กรุงเทพ": "BBL", "ทหารไทย": "TTB", "ธนชาต": "TTB", "กรุงศรี": "BAY", "ออมสิน": "GSB", "ธกส": "baac", "เกียรตินาคิน": "kkp" };
+        let bank = data["ธนาคาร"] || "";
+        for (let key in bankMap) if (bank.includes(key)) bank = bankMap[key];
+        const acc = (data["เลขที่บัญชี"] || "").replace(/\s/g, '');
+        const bankFull = bank && acc ? `${bank} ${acc}` : (bank || acc || "-");
+        let result = [];
+        ["Username", "ชื่อเล่น", "ชื่อ-นามสกุล", "เบอร์โทร"].forEach(k => { if(data[k]) result.push(data[k]); });
+        if(bankFull !== "-") result.push(bankFull);
+        if(data["Line"]) result.push(data["Line"]);
+        if(data["คนแนะนำ"]) { result.push("คนแนะนำ:"); result.push(data["คนแนะนำ"]); }
+        document.getElementById('outputData').value = result.join('\n');
+    }
+
+    function copyData() {
+        const out = document.getElementById('outputData');
+        if(!out.value) { showToast("ไม่มีข้อมูลให้คัดลอก!", "error"); return; }
+        out.select();
+        document.execCommand('copy');
+        showToast("คัดลอกข้อมูลเรียบร้อยแล้ว!", "success");
+        const btn = document.getElementById('copyBtn');
+        btn.innerText = "✅ คัดลอกสำเร็จ!";
+        setTimeout(() => btn.innerText = "📋 คัดลอกข้อมูล", 1000);
+    }
+
+    function clearData() {
+        document.getElementById('inputData').value = '';
+        document.getElementById('outputData').value = '';
+        showToast("ล้างข้อมูลทั้งหมดแล้ว", "error");
+    }
+
+    function loadArchive() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        const savedData = JSON.parse(localStorage.getItem('myContents')) || [];
+        if (savedData.length === 0) addRow();
+        else savedData.forEach(item => addRow(item.topic, item.content));
+    }
+
+    function addRow(topic = '', content = '') {
+        const tbody = document.getElementById('tableBody');
+        const row = document.createElement('tr');
+        row.style.borderBottom = "1px solid #eee";
+        row.innerHTML = `
+            <td style="padding:10px;"><input type="text" class="input-topic" value="${topic}" oninput="saveArchive()" placeholder="หัวข้อ..." style="width:90%; padding:9px; border:1.5px solid #e0e0e0; border-radius:10px; font-size:14px; outline:none; transition: border 0.3s;" onfocus="this.style.borderColor='#007AFF'" onblur="this.style.borderColor='#e0e0e0'"></td>
+            <td style="padding:10px;"><textarea class="input-content" oninput="saveArchive()" style="height:60px; width:95%; padding:9px; border:1.5px solid #e0e0e0; border-radius:10px; color:#333; background:white; font-size:14px; outline:none; resize:none; font-family:inherit; transition: border 0.3s;" placeholder="เนื้อหา..." onfocus="this.style.borderColor='#007AFF'" onblur="this.style.borderColor='#e0e0e0'">${content}</textarea></td>
+            <td style="padding:10px; text-align:center; display:flex; gap:6px; justify-content:center;">
+                <button style="background:#007AFF; color:white; padding:8px 14px; font-size:12px; border-radius:10px;" onclick="copyRow(this)">ก๊อป</button>
+                <button style="background:#FF3B30; color:white; padding:8px 14px; font-size:12px; border-radius:10px;" onclick="deleteRow(this)">ลบ</button>
+            </td>`;
+        tbody.appendChild(row);
+    }
+
+    function saveArchive() {
+        const rows = document.querySelectorAll('#tableBody tr');
+        const data = [];
+        rows.forEach(row => {
+            const t = row.querySelector('.input-topic');
+            const c = row.querySelector('.input-content');
+            if(t && c) data.push({ topic: t.value, content: c.value });
+        });
+        localStorage.setItem('myContents', JSON.stringify(data));
+    }
+
+    function filterTable() {
+        const term = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('#tableBody tr').forEach(row => {
+            row.style.display = row.querySelector('.input-topic').value.toLowerCase().includes(term) ? "" : "none";
+        });
+    }
+
+    function copyRow(btn) {
+        const content = btn.closest('tr').querySelector('.input-content').value;
+        navigator.clipboard.writeText(content);
+        const t = btn.innerText;
+        btn.innerText = "OK!";
+        setTimeout(() => btn.innerText = t, 1000);
+    }
+
+    function deleteRow(btn) {
+        if (confirm("ต้องการลบข้อมูลนี้ใช่หรือไม่?")) { btn.closest('tr').remove(); saveArchive(); }
+    }
+
+    const gameLibrary = {
+        PG: ["Totem Wonders – เสาโทเท็มเรียกโชคใหญ่ 🗿💎", "Wild Coaster – รถไฟเหาะพาแตกรัวๆ 🎠⚡", "Lucky Piggy – หมูทองพาทองไหลเข้ากระเป๋า 🐖💛", "Dreams of Macau – มาเก๊าเสิร์ฟเงินไม่อั้น 🎰🧧", "Fortune Mouse – หนูนำโชคให้กลิ้งแตก 🐁💸", "Thai River Wonders – ตลาดน้ำพาเงินไหลเข้า 🚤💸", "The Great Icescape – เพนกวินทุบแตก 🐧💎"],
+        AMB: ["Aztec Empire 1000", "Roma Kingdom", "Neko Reborn", "Aztec Empire", "Mahjong Legend", "Mahjong of the Phoenix", "Government Disco", "Mahjong Legacy", "Super Ace X", "Mahjong Legend Xmas", "Epic of Aztec", "The Monkey King", "Dino Gems", "Blessing of the Dragon", "Aztec Legend", "Mafia Ways", "Mafia Ways II: Metro Haven Heist", "Blessing of the Tiger", "Moe Moe Cute", "Natural Ace", "Mermaid's Market", "Tiki Paradise", "Alice's Wonder", "Veggies Bonanza", "Clash of Wars", "Nova Crash", "Golden Blackjack 21", "Guardian Wealth", "Wizard Dice", "Rabbit Mines"],
+        XO: ["God Of Asgard", "Moon Goddess", "Super Seven Seas", "Mahjong King", "Fortune Crown Gold Gift", "Fortune Crown 25", "Ramesses Relics", "Winds Of Wealth", "Carnaval Do Rio", "Roma Legacy", "Lucky God Progressive 2", "Roma", "Supreme Caishen", "Mayan Gems", "Chilli Hunter"],
+        PP: ["Floating Dragon Wild Horses", "Dragon Tiger Fortunes", "Meow Megaways", "Sugar Rush Super Scatter", "Hot Tuna", "Cyberheist City", "Joker's Jewels Hold & Spin", "Starlight Wins", "Wild West Gold Blazing Bounty", "Big Bass Splash 1000", "Zeus vs Typhon", "Sweet Craze", "Starlight Princess 1000", "Gates of Gatot Kaca Super Scatter"]
+    };
+
+    const comfortQuotes = [
+        "คุณพี่ลองเล่น ไล่เบทนะคะ จับทางดูค่ะว่าเบทไหนแตกเยอะ เบทคู่ - คี่ บางทีก็มีผลนะคะ ✨เกมไหนที่คุณพี่เล่นแล้วไม่แจก หรือ ไม่แตก น้องแอดมินแนะนำให้คุณพี่เปลี่ยนเกมใหม่เล่นดูก่อนนะคะ✨",
+        "🎊คุณพี่ใจเย็นๆนะค่ะในส่วนของอัตราการแตก อยู่ที่จังหวะและช่วงเวลาในการเล่นนะคะคุณพี่ลองเปลียนเกมส์ใหม่ดูไหมค่ะ❤️",
+        "เกมส์ไหนไม่แตกไม่แจก แอดมินขอแนะนำให้คุณพี่ลองเปลี่ยนเกมส์เล่นดูใหม่\nลองปรับลองเปลี่ยนไล่เบทเล่นดูใหม่นะคะ แอดมินเชื่อว่าต้องมีสักครั้งสุดปังได้รางวัลใหญ่แน่นอน นะคะ 🎉",
+        "คุณพี่อย่าพึ่งท้อนะคะ พยายามอย่าย้ำเบทเดิมนานๆนะคะ ให้ไล่เบทขึ้นลง จะเพิ่มโอกาสเข้าฟรีเกมมากขึ้นและจะมีโอกาสได้รางวัลใหญ่นะคะ🎉",
+        "⏰💸คุณพี่ค่อยๆเล่นนะคะ ช่วงเวลาแจกแต่ละเกมส์ มั้นแจกไม่เหมือนกัน หากคุณพี่เล่นแล้วเสียแอดมินแนะนำให้คุณพี่เปลีนเวลาเล่นดูเรื่อยๆนะคะ⏰",
+        "📲ช่วงเวลาแจกของแต่ละเกมส์แต่ละวันไม่เหมือนกันนะคะ ถ้าเกมส์ไหนเล่นแล้วรู้สึกว่าไม่ขึ้นคุณพี่ลองเปลี่ยนเกมส์ใหม่ดู หรือ เปลี่ยนเวลาดูนะคะ❤️",
+        "สู้ๆนะคะคุณพี่ แก้มือใหม่ ค่อยๆเล่นนะคะ แอดมินเชื่อว่าครั้งต่อไปคุณพี่ต้องทำกำไรได้เยอะๆแน่นอนค่ะ✌️",
+        "🙏การเล่นมีเสีย มีชนะเป็นเรื่องปกตินะคะ คุณพี่ลองเปลียนเกมส์ใหม่ดูนะคะ เปลี่ยนเกมส์เล่นบ่อยๆนะคะ น้องแอดมินเชื่อว่าคุณพี่ต้องกลับมาได้กำไรแน่นอนคะ💸💸",
+        "❤️‍🔥แอดมินมีหน้าที่ทำรายการถาม-ตอบ แก้ใขปัญหา ให้คุณลูกค้าที่น่ารักแบบพี่เท่านั้นเองค่ะ น้องไม่สามารถไปยุ่งเกี่ยวกับ user ของพี่ได้ทั้งนั้นนะคะ โปรดเมตตาน้องแอดมินด้วยนะคะพี่ ✌️ ❤️‍🔥🎊",
+        "ผลแพ้/ชนะ ของเกมส์อยู่ที่เกมส์นั้นๆนะคะ ทางเราไม่สามารถกำหนดได้นะคะ🙏",
+        "หากวันนี้เสียเยอะแล้วค่อยๆเล่นได้นะคะคุณพี่🙏ไว้ลองใหม่ได้ค่ะ แอดมินเป็นกำลังใจให้นะคะ💕",
+        "คุณพี่อย่าเสียใจไปเลยนะคะ คุณพี่เสียตานี้ แต่แอดอมินเชื่อว่ารอบต่อไป \nคุณพี่ต้องได้ทุนกับมาเป็นเท่าแน่นอนค่ะ💸",
+        "ทุกการเล่นมีได้มีเสีย อยู่ที่การเล่นของอ ขอให้คุณพี่โชคดี ได้รับรางวัลแจ็คพอตใหญ่นะคะ💸",
+        "แพ้ชนะขึ้นอยู่ที่การเเล่นจ้า แอดมินไม่สามารถกำหนดผลแพ้ชนะของคุณลูกค้าได้นะคะ🙏",
+        "น้องแอดมินมีหน้าที่อำนวยความสะดวก และแก้ไขปัญหาให้คุณลูกค้าเท่านั้นนะคะ\nน้องแอดมินไม่สามารถกำหนดผลแพ้ชนะได้ค่ะ",
+        "🌻✨✨ วันนี้ถ้าคุณพี่รู้สึกเหนื่อยหรือว่าท้อคุณพี่พักก่อนนะคะวันหน้าค่อยมาสู้ใหม่ รางวัลก้อนโตรอคุณพี่อยู่ค่ะ🌻✨✨",
+        "🎰คุณพี่ลองเปลียนเกมส์หรือเปลียนค่ายเกมส์เล่นนะคะ น้องขอให้คุณพี่เฮงๆ ได้คืนนะคะ💰✨✨✨✨",
+        "⚠️ทางเราไม่มีโกงหรือล็อคยูสแน่นอนค่ะ ทุกการเล่นย่อมมีได้มีเสียนะคะ⚠️✌🏻 แอดมินเป็นกำลังใจให้คุณพี่สู้ๆนะคะ✌🏻"
+    ];
+
+    function doRandomGames(type) {
+        const list = gameLibrary[type];
+        let selected = [], copyList = [...list];
+        for(let i=0; i<3 && copyList.length > 0; i++) {
+            const idx = Math.floor(Math.random() * copyList.length);
+            selected.push(copyList.splice(idx, 1)[0]);
+        }
+        let providerName = type === 'PG' ? "PG Soft Game" : (type === 'AMB' ? "AMB Slot" : (type === 'XO' ? "Slot XO" : "Pragmatic Play Global"));
+        document.getElementById("randomResultBox").innerText = `ค่ายเกมส์ ${providerName}\n\n${selected.join("\n")}\n\nขอให้คุณพี่เฮงๆ 🎉 ปังๆ ✨ นะคะ`;
+        document.getElementById("randomResultBox").style.color = "#FFFFFF";
+    }
+
+    function doRandomComfort() {
+        const idx = Math.floor(Math.random() * comfortQuotes.length);
+        document.getElementById("randomResultBox").innerText = comfortQuotes[idx];
+        document.getElementById("randomResultBox").style.color = "#FFFFFF";
+    }
+
+    function copyRandomResult() {
+        const text = document.getElementById("randomResultBox").innerText;
+        if(text.includes("เลือกรายการด้านบน")) return;
+        navigator.clipboard.writeText(text);
+        const msg = document.getElementById("copyRandomMsg");
+        msg.style.display = "block";
+        setTimeout(() => { msg.style.display = "none"; }, 1500);
+    }
+
+    function customTheme() {
+        const bgColor = document.getElementById('bg-picker').value;
+        const textColor = document.getElementById('text-picker').value;
+        localStorage.removeItem('bylaBg');
+        document.body.style.backgroundImage = 'none';
+        document.body.style.backgroundColor = bgColor;
+        document.body.style.color = textColor;
+        document.documentElement.style.setProperty('--clock-text-color', textColor);
+        localStorage.setItem('bylaCustomTheme', JSON.stringify({ bg: bgColor, text: textColor }));
+    }
+
+    function applyCustomTheme() {
+        const saved = JSON.parse(localStorage.getItem('bylaCustomTheme'));
+        if (saved && !localStorage.getItem('bylaBg')) {
+            document.getElementById('bg-picker').value = saved.bg;
+            document.getElementById('text-picker').value = saved.text;
+            document.body.style.backgroundImage = 'none';
+            document.body.style.backgroundColor = saved.bg;
+            document.body.style.color = saved.text;
+            document.documentElement.style.setProperty('--clock-text-color', saved.text);
+        }
+    }
+
+    function resetToTheme() { localStorage.removeItem('bylaCustomTheme'); location.reload(); }
+
+    function changeClockStyle(styleName) {
+        const clock = document.getElementById('live-clock');
+        clock.classList.remove('clock-neon', 'clock-outline', 'clock-glass');
+        if (styleName !== 'default') clock.classList.add(styleName);
+        localStorage.setItem('selectedClockStyle', styleName);
+        showToast("เปลี่ยนสไตล์นาฬิกาแล้ว", "success");
+    }
+
+    const webLinks = {
+        event: [
+            { name: "🎁 กิจกรรม PGGS 1", url: "https://www.pggs.bet/questionnaire" },
+            { name: "🎁 กิจกรรม GET77 2", url: "https://get77.co" },
+            { name: "🎁 กิจกรรม neptuxe 3", url: "https://neptuxe.com" },
+            { name: "🎁 กิจกรรม Frenzy 4", url: "https://frenzy1688.com/questionnaire" },
+            { name: "🎁 กิจกรรม Rolling 5", url: "https://rollingwynn.com/activityBoards?openExternalBrowser=1" },
+            { name: "🎁 กิจกรรม Spinplus 6", url: "https://spinplus.co/activityBoards?openExternalBrowser=1" },
+            { name: "🎁 กิจกรรม Wisdom 7", url: "https://wisdom742.com/activityBoards?openExternalBrowser=1" },
+            { name: "🎁 กิจกรรม Up2play 8", url: "https://up2play.co/" },
+            { name: "🎁 กิจกรรม Ufa 9", url: "https://link-web-9.com/event" }
+        ],
+        game: [
+            { name: "🎮 ทางเข้าเล่น PGGS 1", url: "https://pggs.member789.com/login" },
+            { name: "🎮 ทางเข้าเล่น GET77 2", url: "https://www.get77playing.co" },
+            { name: "🎮 ทางเข้าเล่น neptuxe 3", url: "https://www.neptuxegame.co" },
+            { name: "🎮 ทางเข้าเล่น Frenzy 4", url: "https://frenzy.playgame789.com" },
+            { name: "🎮 ทางเข้าเล่น Rolling 5", url: "https://rolling.playgame789.com/login" },
+            { name: "🎮 ทางเข้าเล่น Spinplus 6", url: "https://www.spinplusplay.co/login" },
+            { name: "🎮 ทางเข้าเล่น Wisdom 7", url: "https://www.wisdom742game.co/login" },
+            { name: "🎮 ทางเข้าเล่น Up2play 8", url: "https://www.up2playonline.co/login?openExternalBrowser=1" },
+            { name: "🎮 ทางเข้าเล่น Ufa 9", url: "https://link-web-9.com/play" }
+        ]
+    };
+
+    function showQuickMenu(type) {
+        const modal = document.getElementById('quickMenuModal');
+        const container = document.getElementById('menuButtons');
+        const title = document.getElementById('menuTitle');
+        if (!modal || !container) return;
+        title.innerText = type === 'event' ? "🎁 เลือกเว็บกิจกรรม (9 เว็บ)" : "🎮 เลือกหน้าเล่นเกม (9 เว็บ)";
+        container.innerHTML = '';
+        webLinks[type].forEach(web => {
+            const btn = document.createElement('button');
+            btn.className = 'sub-web-btn';
+            btn.innerHTML = `<span>${web.name}</span><span style="opacity:0.4;">➜</span>`;
+            btn.onclick = () => { window.open(web.url, '_blank'); closeQuickMenu(); };
+            container.appendChild(btn);
+        });
+        modal.style.display = 'flex';
+    }
+
+    function closeQuickMenu() { document.getElementById('quickMenuModal').style.display = 'none'; }
+    window.addEventListener('click', function(e) { if (e.target == document.getElementById('quickMenuModal')) closeQuickMenu(); });
+
+    const gameData = {
+        relax: ["3 Wonders Grillmaster Grizzly","5 Wild Buffalo 3","Treasure Tumble","Beast Gains","Pharaoh's Last Wish","Royal Potato","12 Burning Baseballs","Necromancer's Gate","Mow Money","Iron Bank 2","Big Stack Nutcrack","Santa's Secret Party","Holy Hand Grenade 2","Killer Sharks: Action Collect","3 Wonders Medusa","4TP Pigs N' Pots","Deck of Scurra","Frank's Diner","Masked Treasures","Bacon Bankroll","Sweet Gummy","Bill & Coin 2","Conquer Babylon","Uncle Profit","Bounty County","4 Pirate Chests","5 Wild Buffalo 2","Chomplings","Wild Bucaneers Triple Treasure","Kraken's Cove","Pay Pig 10K Ways","Royal Potato 2","Tarasque","Darkness","Joker Split","Money Train 4","Torii Tumble","Beast Mode"],
+        nextspin: ["Prosperity Horse","Fortune Familiar","Sacred Fortune","Bounty Hunt","Treasure of Atlantis","Royal Gems Match","Win Win Neko","Prosperity Snake","Zeus Mighty Wealth","Legend of Guan Gong","Cleopatra's Fortune","Prosperity Dragon","MahJong Dragon","Mahjong Phoenix","Princess of Ra","Lightning Dragon","Roma II","Roma","5 Fortune Stars","7 Dragons","Big Cai Shen","Diamond 7","Eternal Fire","Highway Bee","Ricky Tycoon","Buffalo King","Dragon Blitz","Golden War","Hot Smash","Lightning Woman","Soccer King","Sweet Lava","Maya Quest","Shake Thai Thai"],
+        nolimit: ["Duck Hunters Happy Hour","Breakout","Tsar Wars","Tombstone Slaughter","Munchies","Mental 2","Highway to Hell","Flight Mode","Fire In The Hole 3","Duck Hunters","Dead, Dead, or Deader","Brute Force: Alien Onslaught","Blood Diamond","Kill Em All","Fire in the Hole 2","The Crypt","Bushido Ways xNudge","xWays Hoarder xSplit","Outsourced: Payday","Brick Snake 2000","Nine To Five","xWays Hoarder 2","Brute Force","Blood & Shadow 2","Tanked","San Quentin 2: Death Row","Punk Rocker 2","Tombstone Rip","Warrior Graveyard xNudge","Apocalypse Super xNudge®","Deadwood R.I.P","Beheaded","Deadwood xNudge","Fire in the Hole xBomb","El Paso Gunfight xNudge","Mental","Possessed","Tombstone: No Mercy","Folsom Prison","Road Rage","San Quentin xWays","Kenneth Must Die","Loner","Outsourced","Stockholm Syndrome","D-Day","Land Of The Free"],
+        jili: ["Super Ace","Wild Ace","Crazy Golden Bank","Crazy 777","Chin Shi Huang","Thor X","Pharaoh Treasure","Golden Empire","Fortune Gem 2","Fortune Gems","Fortune Gems 3","Zeus","Dabanggg","Bangla Beauty","Trial of Phoenix","Neko Fortune","Samba","Mayan Empire","Happy Taxi","Magic Lamp","Lucky Coming","Party Night","Golden Queen","Crazy FaFaFa","Fengshen","Bao Boon Chin","Fa Fa Fa","Jungle King","Fortune Tree","God Of Martial","Bone Fortune","Boxing King","Book of Gold","Cricket SAH 75","Cricket King 18"]
+    };
+
+    function randomGame(provider) {
+        const games = gameData[provider];
+        const resultBox = document.getElementById('randomResultBox');
+        if (games && resultBox) {
+            let tempGames = [...games], selected = [];
+            for (let i = 0; i < 3 && tempGames.length > 0; i++) {
+                const idx = Math.floor(Math.random() * tempGames.length);
+                selected.push(tempGames.splice(idx, 1)[0]);
+            }
+            resultBox.innerText = `🎰 ค่าย ${provider.toUpperCase()} แนะนำค่ะ\n1. ${selected[0]}\n2. ${selected[1]}\n3. ${selected[2]}\nขอให้คุณพี่เฮงๆ 🎉 ปังๆ ✨ นะคะ`;
+            resultBox.style.color = "#FFFFFF";
+            showToast(`สุ่ม ${provider} เรียบร้อย!`);
+        }
+    }
+
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open("BgManager_DB", 1);
+            request.onupgradeneeded = e => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains("settings")) db.createObjectStore("settings");
+            };
+            request.onsuccess = e => resolve(e.target.result);
+            request.onerror = e => reject(e.target.error);
+        });
+    }
+
+    async function uploadVideoBg(input) {
+        const file = input.files[0];
+        if (file) {
+            const videoElement = document.getElementById('bg-video');
+            videoElement.src = URL.createObjectURL(file);
+            videoElement.style.display = 'block';
+            videoElement.play();
+            document.body.style.backgroundImage = 'none';
+            const db = await openDB();
+            const tx = db.transaction("settings", "readwrite");
+            await tx.objectStore("settings").put(file, "lastVideo");
+            await tx.objectStore("settings").delete("lastImage");
+        }
+    }
+
+    async function uploadBg(input) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const imgData = e.target.result;
+                const videoElement = document.getElementById('bg-video');
+                videoElement.pause();
+                videoElement.style.display = 'none';
+                videoElement.src = "";
+                document.body.style.backgroundImage = `url(${imgData})`;
+                const db = await openDB();
+                const tx = db.transaction("settings", "readwrite");
+                await tx.objectStore("settings").put(imgData, "lastImage");
+                await tx.objectStore("settings").delete("lastVideo");
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function loadSavedBackground() {
+        try {
+            const db = await openDB();
+            const tx = db.transaction("settings", "readonly");
+            const store = tx.objectStore("settings");
+            const videoReq = store.get("lastVideo");
+            const imageReq = store.get("lastImage");
+            videoReq.onsuccess = () => {
+                if (videoReq.result) {
+                    const videoElement = document.getElementById('bg-video');
+                    videoElement.src = URL.createObjectURL(videoReq.result);
+                    videoElement.style.display = 'block';
+                    document.body.style.backgroundImage = 'none';
+                } else {
+                    imageReq.onsuccess = () => {
+                        if (imageReq.result) {
+                            document.body.style.backgroundImage = `url(${imageReq.result})`;
+                            document.getElementById('bg-video').style.display = 'none';
+                        }
+                    };
+                }
+            };
+        } catch (e) { console.error("Database error:", e); }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadSavedBackground);
+    </script>
+</body>
+</html>
